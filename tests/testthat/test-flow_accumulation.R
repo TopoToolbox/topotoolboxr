@@ -27,3 +27,19 @@ test_that("Tests flow_accumulation inputs/outputs on synthetic data.", {
       1, 1)
   )
 })
+
+test_that("flow_accumulation accepts weights as matrix, grid or vector", {
+  # Plane dipping east: water flows along rows
+  z <- matrix(rep(7:1, each = 5), 5, 7)
+  dem <- GRIDobj(z, 1)
+  fd <- FLOWobj(dem)
+  w <- matrix(seq_len(35), 5, 7)
+  acc <- function(x) terra::values(flow_accumulation(fd, x)$raster, mat = FALSE)
+
+  from_matrix <- acc(w)
+  expect_equal(from_matrix, acc(c(t(w))))
+  expect_equal(from_matrix, acc(GRIDobj(dem, Z = w)))
+  expect_equal(sum(acc(1)), sum(acc(matrix(1, 5, 7))))
+  expect_error(flow_accumulation(fd, t(w)), "does not match")
+  expect_error(flow_accumulation(fd, 1:3), "one value per cell")
+})

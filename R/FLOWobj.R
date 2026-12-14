@@ -307,8 +307,25 @@ target_indices.FLOWobj <- function(ttobj) {
 #'
 #' @export
 ezgetnal.FLOWobj <- function(ttobj, k) {
-  if (is.atomic(k) && length(k) == 1) {
-    return(array(k, dim = length(get_grid_data(ttobj$stream)$z)))
+  ncells <- prod(dim_cr(ttobj))
+  if (inherits(k, "GRIDobj") || inherits(k, "SpatRaster")) {
+    if (!validatealignment(ttobj$raster, k)) {
+      stop("Grid 'k' is not aligned with the FLOWobj.", call. = FALSE)
+    }
+    return(get_grid_data(processgrid(k)$r)$z) # already row-major
   }
-  k
+  if (is.matrix(k)) {
+    if (!identical(dim(k), as.integer(rev(dim_cr(ttobj))))) {
+      stop("Matrix 'k' does not match the grid dimensions.", call. = FALSE)
+    }
+    return(c(t(k))) # column-major to row-major
+  }
+  if (length(k) == 1) {
+    return(rep(k, ncells))
+  }
+  if (length(k) != ncells) {
+    stop("'k' must be a scalar, a grid, or have one value per cell.",
+         call. = FALSE)
+  }
+  as.vector(k)
 }

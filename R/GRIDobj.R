@@ -1,16 +1,17 @@
 #' Create instance of a GRIDobj
 #'
 #' @description
-#' GRIDobj creates an instance of the GRIDobj class, which basically builds on
-#' the \code{SpatRaster} structure.
+#' GRIDobj creates an instance of the GRIDobj class, which is a wrapper for
+#' the \code{SpatRaster} structure. Wrapping \code{SpatRaster} into an own 
+#' class ensures consistency with TopoToolbox in other programming languages.
 #'
 #' Coordinate reference systems must be provided in PROJ-string nomenclature.
 #' See the official PROJ website for further information, examples and an
 #' introduction: https://proj.org/en/stable/usage/quickstart.html.
 #'
-#' The function will stop if the resolution of the imported data set in x
-#' and y direction is not identical. In that case, consider manual import of
-#' the data set via \code{terra::rast()} and resampling to identical
+#' The function will return an error if the resolution of the imported data set 
+#' in x and y direction is not identical. In that case, consider manual import 
+#' of the data set via \code{terra::rast()} and resampling to identical
 #' resolution (cf. \code{terra::resample()}).
 #'
 #' DEM = GRIDobj("path/to/file") creates a GRIDobj by reading the file
