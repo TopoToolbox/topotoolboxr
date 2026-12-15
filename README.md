@@ -1,5 +1,11 @@
 # topotoolboxr
 
+<p align="center">
+  <img src="man/figures/logo.png"
+       width="250"
+       alt="topotoolboxr logo">
+</p>
+
 `topotoolboxr` is an R-package for the analysis of
 digital elevation models (DEMs). It is intended to
 provide similar functionalities as the MATLAB version
