@@ -1,9 +1,34 @@
 # topotoolboxr
 
+<p align="center">
+  <img src="man/figures/topotoolboxr_badge_small.png"
+       width="250"
+       alt="topotoolboxr logo">
+</p>
+
 `topotoolboxr` is an R-package for the analysis of
 digital elevation models (DEMs). It is intended to
 provide similar functionalities as the MATLAB version
 [TopoToolbox 3](http://github.com/TopoToolbox/topotoolbox3) and the Python version [pytopotoolbox](http://github.com/TopoToolbox/pytopotoolbox).
+
+# Quick start
+
+```r
+library(topotoolboxr)
+data(srtm_bigtujunga30m_utm11)
+
+DEM <- GRIDobj(srtm_bigtujunga30m_utm11)
+FD  <- FLOWobj(DEM)                    # flow directions
+A   <- flow_accumulation(FD)           # upslope area (pixels)
+S   <- STREAMobj(FD, threshold = 1000) # stream network
+
+plot(DEM)
+plot(S, add = TRUE, col = "blue")
+
+order <- streamorder(S)                # node attribute list
+chi   <- chitransform(S, A)
+plotdz(S, DEM, dunit = "km")           # long profiles
+```
 
 # Install as user
 

@@ -23,6 +23,3 @@ Row and column indices of each pixel in the corresponding array
 \description{
 `unravel_index` converts flat indices into a grid grid indices.
 }
-\note{
-`unravel_index` currently only supports the FLOWobj.
-}

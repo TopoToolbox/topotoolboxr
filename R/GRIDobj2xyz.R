@@ -1,4 +1,4 @@
-#' Convert GRIDobj to a data frame of X, Y and z values
+#' Convert GRIDobj to a data frame of X, Y and Z values
 #'
 #' The function extracts the grid values and coordinates from a \code{GRIDobj}
 #' and returns a data frame of tupels.

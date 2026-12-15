@@ -43,16 +43,13 @@ fillsinks <- function(dem,
 
   # Check requirements for bc provided by user
   if (!is.null(bc)) {
-    if ((is.matrix(bc) || is.array(bc)) && !all(bc %in% c(0, 1))) {
-      # Check if bc is (matrix OR array) AND all values either 0 or 1
-      stop("Input 'bc' must be NULL, numeric matrix/array of 0s and 1s. ",
-           "Found class: '", paste(class(bc), collapse = "', '"), "'",
-           call. = FALSE)
+    if (!(is.matrix(bc) && all(bc %in% c(0, 1)))) {
+      stop("Input 'bc' must be NULL or a matrix of 0s and 1s.", call. = FALSE)
     }
-    #if (all(d$dims != c(nrow(bc), ncol(bc)))){
-    if (validatealignment(dem, bc)) {
-      stop("'dem' and 'bc' dimensions do not match.")
+    if (!identical(dim(bc), as.integer(dim(dem)[1:2]))) {
+      stop("'dem' and 'bc' dimensions do not match.", call. = FALSE)
     }
+    bc <- t(bc) # libtopotoolbox expects row-major order
   } else { # If the user does not provide bcs they are manually created
     bc <- matrix(0, d$dims[1], d$dims[2])
     # Missing data and borders are fixed to their original value
