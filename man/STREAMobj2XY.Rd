@@ -20,8 +20,9 @@ list
 A list of two-column matrices (\code{x}, \code{y}), one per segment.
 }
 \description{
-\code{STREAMobj2XY} splits a stream network into continuous segments and returns
-their coordinates. Each segment starts at a channel head or a confluence
-and ends at the next confluence or at an outlet, where it includes the
-first pixel that has already been visited by another segment.
+\code{STREAMobj2XY} splits a stream network into continuous segments and
+returns their coordinates. Every segment starts at a channel head and
+follows the flow downstream until it reaches an outlet or a pixel that is
+already part of another segment, which it includes. Segments therefore join
+at confluences, and there is one segment per channel head.
 }

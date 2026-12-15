@@ -10,6 +10,7 @@ Depends: R (>= 4.1.0),
      OpenImageR
 License: GPL-3 + file LICENSE
 Imports: graphics,
+    grDevices,
     stats
 Description: Topotoolboxr provides an R interface to TopoToolbox, a set of tools for digital terrain analysis and landscape evolution modeling.
 Encoding: UTF-8

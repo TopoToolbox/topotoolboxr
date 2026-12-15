@@ -386,10 +386,11 @@ STREAMobj2GRIDobj <- function(s, nal = NULL) {
 #' Coordinates of the segments of a stream network
 #'
 #' @description
-#' \code{STREAMobj2XY} splits a stream network into continuous segments and returns
-#' their coordinates. Each segment starts at a channel head or a confluence
-#' and ends at the next confluence or at an outlet, where it includes the
-#' first pixel that has already been visited by another segment.
+#' \code{STREAMobj2XY} splits a stream network into continuous segments and
+#' returns their coordinates. Every segment starts at a channel head and
+#' follows the flow downstream until it reaches an outlet or a pixel that is
+#' already part of another segment, which it includes. Segments therefore join
+#' at confluences, and there is one segment per channel head.
 #'
 #' @param s STREAMobj
 #'
@@ -541,4 +542,62 @@ plotdz <- function(s, z, distance = NULL, add = FALSE, dunit = "m",
   }
   .stream_lines(STREAMobj2XY(s, list(dist, z)), ...)
   invisible(s)
+}
+
+#' Convert a STREAMobj to a SpatVector
+#'
+#' @description
+#' \code{STREAMobj2SpatVector} converts a stream network into a line
+#' \code{SpatVector} of the terra package, with the coordinate reference
+#' system of the underlying grid. The vector can be written to a file with
+#' \code{terra::writeVector()}, for example as a shapefile or GeoPackage.
+#'
+#' @param s STREAMobj
+#'
+#' @return SpatVector
+#'
+#' A line \code{SpatVector} with one feature per segment, as returned by
+#' \code{\link{STREAMobj2XY}} (one segment per channel head, joining the
+#' network at confluences). The attributes are \code{id} (the number of the
+#' segment) and \code{length} (the length of the segment in map units).
+#' Isolated nodes are not part of any segment. A network without edges
+#' returns an empty \code{SpatVector}.
+#'
+#' @examples
+#' data(srtm_bigtujunga30m_utm11)
+#' DEM <- GRIDobj(srtm_bigtujunga30m_utm11)
+#' S <- STREAMobj(FLOWobj(DEM), threshold = 1000)
+#' v <- STREAMobj2SpatVector(S)
+#' v
+#' terra::plot(v)
+#' \dontrun{
+#' terra::writeVector(v, "streams.gpkg")
+#' }
+#'
+#' @export
+STREAMobj2SpatVector <- function(s) {
+  if (!inherits(s, "STREAMobj")) {
+    stop("'s' must be a STREAMobj.", call. = FALSE)
+  }
+  crs <- terra::crs(s$raster)
+  segments <- STREAMobj2XY(s)
+  if (length(segments) == 0) {
+    return(terra::vect(matrix(numeric(0), 0, 5,
+                              dimnames = list(NULL, c("geom", "part", "x",
+                                                      "y", "hole"))),
+                       type = "lines", crs = crs))
+  }
+  npts <- vapply(segments, nrow, integer(1))
+  xy <- do.call(rbind, segments)
+  coords <- cbind(geom = rep(seq_along(segments), npts),
+                  part = 1,
+                  x = xy[, 1],
+                  y = xy[, 2],
+                  hole = 0)
+  len <- vapply(segments, function(m) {
+    sum(sqrt(diff(m[, 1])^2 + diff(m[, 2])^2))
+  }, numeric(1))
+  terra::vect(coords, type = "lines",
+              atts = data.frame(id = seq_along(segments), length = len),
+              crs = crs)
 }
