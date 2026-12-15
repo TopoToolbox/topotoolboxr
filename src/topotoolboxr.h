@@ -23,4 +23,15 @@ void wrap_flow_routing_d8_edgelist(int *edge_countR, int *sourceR, int *targetR,
 
 void wrap_flow_accumulation_edgelist(float *accR, int *sourceR, int *targetR, float *fractionR, float *weightR, int *edge_countR, int *dimsR);
 
+// Stream network wrappers (wrap_stream.c)
+void wrap_traverse_down_f32_max_add(float *outputR, float *inputR, int *sourceR, int *targetR, int *edge_countR);
+void wrap_traverse_up_f32_max_add(float *outputR, float *inputR, int *sourceR, int *targetR, int *edge_countR);
+void wrap_traverse_down_f32_min_add(float *outputR, float *inputR, int *sourceR, int *targetR, int *edge_countR);
+void wrap_traverse_down_f32_strahler(float *outputR, float *inputR, int *sourceR, int *targetR, int *edge_countR);
+void wrap_traverse_up_u32_or_and(int *outputR, int *inputR, int *sourceR, int *targetR, int *node_countR, int *edge_countR);
+void wrap_traverse_down_u32_or_and(int *outputR, int *inputR, int *sourceR, int *targetR, int *node_countR, int *edge_countR);
+void wrap_edgelist_degree(int *indegreeR, int *outdegreeR, int *sourceR, int *targetR, int *node_countR, int *edge_countR);
+void wrap_streamquad_trapz_f64(double *integralR, double *integrandR, int *sourceR, int *targetR, float *weightR, int *edge_countR);
+void wrap_propagatevaluesupstream_f64(double *dataR, int *sourceR, int *targetR, int *edge_countR);
+
 #endif // TOPOTOOLBOXR_H

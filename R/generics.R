@@ -29,9 +29,6 @@ dim_cr <- function(x) {
 #'
 #' Row and column indices of each pixel in the corresponding array
 #'
-#' @note
-#' `unravel_index` currently only supports the FLOWobj.
-#'
 #' @export
 unravel_index <- function(ttobj, idxs) {
   UseMethod("unravel_index")
