@@ -7,18 +7,18 @@
 #' (value = 5). presill pixels are located next to sill pixels and
 #' have the same elevation. The function uses libtopotoolbox. 
 #'
-#' @param dem GRIDobj | SpatRaster
+#' @param dem SpatRaster
 #'
 #' Digital elevation model
 #'
-#' @return GRIDobj | SpatRaster
+#' @return SpatRaster
 #'
 #' Grid of identified flats, sills and presills
 #' 
 #' @examples
 #'
 #' data(srtm_bigtujunga30m_utm11)
-#' DEM <- GRIDobj(srtm_bigtujunga30m_utm11)
+#' DEM <- terra::unwrap(srtm_bigtujunga30m_utm11)
 #' DEMf <- fillsinks(DEM)
 #' I <- identifyflats(DEMf)
 #' plot(I)
@@ -27,9 +27,7 @@
 
 identifyflats <- function(dem) {
   # Input validation
-  dem <- processgrid(dem)
-  provided_go <- dem$provided_go
-  dem <- dem$r
+  dem <- check_grid(dem, "dem")
 
   # Extract input data
   d <- get_grid_data(dem)
@@ -48,11 +46,8 @@ identifyflats <- function(dem) {
   )$outputR
   result[log_nans] <- 0
 
-  # Write results into SpatRaster or optionally GRIDobj
+  # Write results into SpatRaster
   flats <- dem
   terra::values(flats) <- result
-  if (provided_go) {
-    flats <- GRIDobj(flats)
-  }
   flats
 }

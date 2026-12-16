@@ -7,7 +7,7 @@
 hillshade(dem, azimuth = 315, altitude = 60, exaggerate = 1, fused = TRUE)
 }
 \arguments{
-\item{dem}{GRIDobj | SpatRaster (terra); Digital elevation model}
+\item{dem}{SpatRaster; Digital elevation model}
 
 \item{azimuth}{float; The azimuth angle of the light source measured in
 degrees clockwise from north. Defaults to 315 degrees.}
@@ -24,7 +24,7 @@ have a small DEM, and are repeatedly creating hillshades consider setting to
 FALSE for increased performance. Defaults to TRUE.}
 }
 \value{
-GRIDobj | SpatRaster (terra); Hillshade
+SpatRaster; Hillshade
 }
 \description{
 Compute a hillshade of a digital elevation model
@@ -32,8 +32,8 @@ Compute a hillshade of a digital elevation model
 \examples{
 
 data(srtm_bigtujunga30m_utm11)
-DEM <- GRIDobj(srtm_bigtujunga30m_utm11)
+DEM <- terra::unwrap(srtm_bigtujunga30m_utm11)
 HS <- hillshade(DEM)
-plot(HS, col = "Grays")
+plot(HS, col = grey.colors(256))
 
 }

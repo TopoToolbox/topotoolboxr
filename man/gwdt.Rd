@@ -7,12 +7,12 @@
 gwdt(dem)
 }
 \arguments{
-\item{dem}{GRIDobj | SpatRaster
+\item{dem}{SpatRaster
 
 Digital elevation model}
 }
 \value{
-GRIDobj | SpatRaster
+SpatRaster
 
 GWDT distances for each grid cell.
 }

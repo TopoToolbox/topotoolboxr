@@ -17,21 +17,20 @@
 #' If an ndarray is provided, it must match the shape of the flow grid., by
 #' default 1.0
 #'
-#' @return GRIDobj
+#' @return SpatRaster
 #'
-#' A new GRIDobj containing the flow accumulation grid.
+#' A new SpatRaster containing the flow accumulation grid.
 #'
 #' @examples
 #'
 #' data(srtm_bigtujunga30m_utm11)
-#' DEM <- GRIDobj(srtm_bigtujunga30m_utm11)
+#' DEM <- terra::unwrap(srtm_bigtujunga30m_utm11)
 #' FD <- FLOWobj(DEM)
-#' FA <- flow_accumulation(FD)
+#' FA <- flowacc(FD)
 #'
 #' @export
 
-flow_accumulation <- function(fd,
-                              weights = 1.0) {
+flowacc <- function(fd, weights = 1.0) {
   # Input checks
   if (!inherits(fd, "FLOWobj")) {
     stop("fd must be a FLOWobj.")
@@ -53,8 +52,8 @@ flow_accumulation <- function(fd,
     NAOK = TRUE
   )$accR
 
-  # Write result into SpatRaster (for now)
+  # Write result into SpatRaster
   fa <- fd$raster
   terra::values(fa) <- result
-  GRIDobj(fa)
+  fa
 }

@@ -20,16 +20,16 @@
 #' @param threshold numeric scalar or grid, optional
 #'
 #' Upslope area threshold. A pixel belongs to the network if its upslope area
-#' is at least \code{threshold}. The threshold can be a single number or a GRIDobj,
+#' is at least \code{threshold}. The threshold can be a single number or a
 #' SpatRaster or matrix aligned with the FLOWobj. If it is 0 (default), the
 #' threshold is \code{floor(((nrow + ncol) \%/\% 2)^2 * 0.01)} pixels.
 #'
-#' @param stream_pixels GRIDobj, SpatRaster or matrix, optional
+#' @param stream_pixels SpatRaster or matrix, optional
 #'
 #' Grid in which non-zero pixels belong to the stream network. If supplied,
 #' \code{threshold} and \code{channelheads} are ignored.
 #'
-#' @param channelheads GRIDobj, SpatRaster, matrix or two-column matrix,
+#' @param channelheads SpatRaster, matrix or two-column matrix,
 #' optional
 #'
 #' Channel heads from which the network is built. The network consists of all
@@ -63,7 +63,7 @@
 #'
 #' @examples
 #' data(srtm_bigtujunga30m_utm11)
-#' DEM <- GRIDobj(srtm_bigtujunga30m_utm11)
+#' DEM <- terra::unwrap(srtm_bigtujunga30m_utm11)
 #' FD <- FLOWobj(DEM)
 #' S <- STREAMobj(FD, threshold = 1000)
 #' S
@@ -124,7 +124,7 @@ STREAMobj <- function(fd,
       threshold <- floor(avg^2 * 0.01)
     }
     thr <- ezgetnal(fd, threshold) / cell_area
-    acc <- get_grid_data(flow_accumulation(fd)$raster)$z
+    acc <- get_grid_data(flowacc(fd))$z
     w <- !is.na(acc) & acc >= thr
   }
 
@@ -144,7 +144,7 @@ STREAMobj <- function(fd,
 # Create a mask (row-major vector) of channel heads
 .stream_channelheads_mask <- function(fd, channelheads) {
   dims <- dim_cr(fd)
-  is_grid <- inherits(channelheads, c("GRIDobj", "SpatRaster")) ||
+  is_grid <- inherits(channelheads, "SpatRaster") ||
     (is.matrix(channelheads) &&
        identical(dim(channelheads), as.integer(rev(dims))))
   if (is_grid) {
@@ -288,9 +288,9 @@ node_indices <- function(ttobj) {
 #'
 #' @param ttobj STREAMobj
 #'
-#' @param k GRIDobj, SpatRaster, matrix, vector or scalar
+#' @param k SpatRaster, matrix, vector or scalar
 #'
-#' The object from which node values are extracted. If \code{k} is a GRIDobj,
+#' The object from which node values are extracted. If \code{k} is a SpatRaster,
 #' SpatRaster or matrix aligned with the underlying grid, the values at the
 #' nodes are extracted. If \code{k} is a vector with one value per node, it is
 #' returned unchanged. If \code{k} is a scalar, a vector with the right length
@@ -301,11 +301,11 @@ node_indices <- function(ttobj) {
 #' @export
 ezgetnal.STREAMobj <- function(ttobj, k) {
   nn <- length(ttobj$stream)
-  if (inherits(k, "GRIDobj") || inherits(k, "SpatRaster")) {
+  if (inherits(k, "SpatRaster")) {
     if (!validatealignment(ttobj$raster, k)) {
       stop("Grid 'k' is not aligned with the STREAMobj.", call. = FALSE)
     }
-    z <- get_grid_data(processgrid(k)$r)$z
+    z <- get_grid_data(k)$z
     return(z[ttobj$stream + 1L])
   }
   if (is.matrix(k)) {
@@ -343,32 +343,34 @@ node_coordinates <- function(s) {
         y = terra::yFromRow(s$raster, rc$row))
 }
 
-#' Convert a STREAMobj to a GRIDobj
+#' Convert a STREAMobj to a SpatRaster
 #'
 #' @description
-#' \code{STREAMobj2GRIDobj} writes the stream network, or a node attribute list,
-#' into a grid.
+#' \code{STREAMobj2SpatRaster} writes the stream network, or a node attribute
+#' list, into a \code{SpatRaster} with the geometry of the underlying grid.
 #'
 #' @param s STREAMobj
 #'
-#' @param nal GRIDobj, matrix, vector or scalar, optional
+#' @param nal SpatRaster, matrix, vector or scalar, optional
 #'
-#' Node attribute list to write into the grid. If \code{NULL} (default), the grid
-#' is 1 at all pixels connected by the network and 0 elsewhere. Otherwise the
-#' grid holds the values of \code{nal} at the nodes and \code{NA} elsewhere.
+#' Node attribute list to write into the grid. If \code{NULL} (default), the
+#' grid is 1 at all pixels connected by the network and 0 elsewhere.
+#' Otherwise the grid holds the values of \code{nal} at the nodes and
+#' \code{NA} elsewhere.
 #'
-#' @return GRIDobj
+#' @return SpatRaster
 #'
 #' @examples
 #' data(srtm_bigtujunga30m_utm11)
-#' DEM <- GRIDobj(srtm_bigtujunga30m_utm11)
+#' DEM <- terra::unwrap(srtm_bigtujunga30m_utm11)
 #' FD <- FLOWobj(DEM)
 #' S <- STREAMobj(FD, threshold = 1000)
-#' mask <- STREAMobj2GRIDobj(S)
-#' order <- STREAMobj2GRIDobj(S, streamorder(S))
+#' mask <- STREAMobj2SpatRaster(S)
+#' order <- STREAMobj2SpatRaster(S, streamorder(S))
+#' plot(order)
 #'
 #' @export
-STREAMobj2GRIDobj <- function(s, nal = NULL) {
+STREAMobj2SpatRaster <- function(s, nal = NULL) {
   ncells <- prod(dim_cr(s))
   if (is.null(nal)) {
     z <- numeric(ncells)
@@ -380,7 +382,7 @@ STREAMobj2GRIDobj <- function(s, nal = NULL) {
   }
   r <- s$raster
   terra::values(r) <- z
-  GRIDobj(r)
+  r
 }
 
 #' Coordinates of the segments of a stream network
@@ -448,7 +450,7 @@ STREAMobj2XY <- function(s, data = NULL) {
 #' @param add logical, optional
 #'
 #' If \code{TRUE}, the network is added to the current plot, for example to a
-#' plotted GRIDobj. Defaults to \code{FALSE}, which starts a new plot that covers
+#' plotted SpatRaster. Defaults to \code{FALSE}, which starts a new plot that covers
 #' the extent of the underlying grid.
 #'
 #' @param ... Further arguments passed to \code{\link[graphics]{lines}}, such as \code{col}
@@ -458,7 +460,7 @@ STREAMobj2XY <- function(s, data = NULL) {
 #'
 #' @examples
 #' data(srtm_bigtujunga30m_utm11)
-#' DEM <- GRIDobj(srtm_bigtujunga30m_utm11)
+#' DEM <- terra::unwrap(srtm_bigtujunga30m_utm11)
 #' FD <- FLOWobj(DEM)
 #' S <- STREAMobj(FD, threshold = 1000)
 #' plot(DEM)
@@ -490,11 +492,11 @@ plot.STREAMobj <- function(x, add = FALSE, ...) {
 #'
 #' @param s STREAMobj
 #'
-#' @param z GRIDobj, matrix or vector
+#' @param z SpatRaster, matrix or vector
 #'
 #' The node attribute list for the y axis.
 #'
-#' @param distance GRIDobj, matrix or vector, optional
+#' @param distance SpatRaster, matrix or vector, optional
 #'
 #' The node attribute list for the x axis. Defaults to the distance from the
 #' outlet.
@@ -517,7 +519,7 @@ plot.STREAMobj <- function(x, add = FALSE, ...) {
 #'
 #' @examples
 #' data(srtm_bigtujunga30m_utm11)
-#' DEM <- GRIDobj(srtm_bigtujunga30m_utm11)
+#' DEM <- terra::unwrap(srtm_bigtujunga30m_utm11)
 #' FD <- FLOWobj(DEM)
 #' S <- STREAMobj(FD, threshold = 1000)
 #' plotdz(S, DEM, dunit = "km")
@@ -565,7 +567,7 @@ plotdz <- function(s, z, distance = NULL, add = FALSE, dunit = "m",
 #'
 #' @examples
 #' data(srtm_bigtujunga30m_utm11)
-#' DEM <- GRIDobj(srtm_bigtujunga30m_utm11)
+#' DEM <- terra::unwrap(srtm_bigtujunga30m_utm11)
 #' S <- STREAMobj(FLOWobj(DEM), threshold = 1000)
 #' v <- STREAMobj2SpatVector(S)
 #' v

@@ -2,32 +2,25 @@
 % Please edit documentation in R/randomize.R
 \name{randomize}
 \alias{randomize}
-\title{randomize}
+\title{Random grid}
 \usage{
 randomize(x, ...)
 }
 \arguments{
-\item{x}{\code{GRIDobj}}
+\item{x}{\code{SpatRaster} that provides the geometry}
 
 \item{\dots}{Further arguments passed to the runif function}
 }
 \value{
-GRIDobj
+SpatRaster
 }
 \description{
-The function returns a GRIDobj with random uniform number.
+The function returns a grid with the geometry of \code{x} that is filled
+with random uniform numbers.
 }
 \examples{
-
-\dontrun{
-
-## load example data set
 data(srtm_bigtujunga30m_utm11)
-DEM <- GRIDobj(srtm_bigtujunga30m_utm11)
+DEM <- terra::unwrap(srtm_bigtujunga30m_utm11)
 R <- randomize(DEM)
-}
-
-}
-\author{
-Wolfgang Schwanghart
+plot(R)
 }

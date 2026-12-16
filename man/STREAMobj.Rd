@@ -25,16 +25,16 @@ Units of \code{threshold}. One of \code{"pixels"} (default), \code{"mapunits"}, 
 \item{threshold}{numeric scalar or grid, optional
 
 Upslope area threshold. A pixel belongs to the network if its upslope area
-is at least \code{threshold}. The threshold can be a single number or a GRIDobj,
+is at least \code{threshold}. The threshold can be a single number or a
 SpatRaster or matrix aligned with the FLOWobj. If it is 0 (default), the
 threshold is \code{floor(((nrow + ncol) \%/\% 2)^2 * 0.01)} pixels.}
 
-\item{stream_pixels}{GRIDobj, SpatRaster or matrix, optional
+\item{stream_pixels}{SpatRaster or matrix, optional
 
 Grid in which non-zero pixels belong to the stream network. If supplied,
 \code{threshold} and \code{channelheads} are ignored.}
 
-\item{channelheads}{GRIDobj, SpatRaster, matrix or two-column matrix,
+\item{channelheads}{SpatRaster, matrix or two-column matrix,
 optional
 
 Channel heads from which the network is built. The network consists of all
@@ -77,7 +77,7 @@ remove them.
 }
 \examples{
 data(srtm_bigtujunga30m_utm11)
-DEM <- GRIDobj(srtm_bigtujunga30m_utm11)
+DEM <- terra::unwrap(srtm_bigtujunga30m_utm11)
 FD <- FLOWobj(DEM)
 S <- STREAMobj(FD, threshold = 1000)
 S

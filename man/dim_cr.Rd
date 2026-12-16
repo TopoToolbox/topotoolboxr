@@ -7,7 +7,7 @@
 dim_cr(x)
 }
 \arguments{
-\item{x}{matrix | array | SpatRaster | GRIDobj | FLOWobj}
+\item{x}{matrix | array | SpatRaster | FLOWobj}
 }
 \value{
 numeric vector

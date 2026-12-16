@@ -21,7 +21,7 @@ UTM 11N EPSG:32611) for Big Tujunga, California.
 \examples{
 library(topotoolboxr)
 data(srtm_bigtujunga30m_utm11)
-dem <- GRIDobj(srtm_bigtujunga30m_utm11)
+dem <- terra::unwrap(srtm_bigtujunga30m_utm11)
 plot(dem)
 
 }

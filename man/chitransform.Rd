@@ -16,7 +16,7 @@ chitransform(
 \arguments{
 \item{s}{STREAMobj}
 
-\item{upstream_area}{GRIDobj, matrix or vector
+\item{upstream_area}{SpatRaster, matrix or vector
 
 Upslope area, as a grid aligned with the STREAMobj or as a node attribute
 list.}
@@ -30,7 +30,7 @@ Defaults to 1e6.}
 
 The m/n ratio (concavity). Defaults to 0.45.}
 
-\item{k}{GRIDobj, matrix or vector, optional
+\item{k}{SpatRaster, matrix or vector, optional
 
 Erosional efficiency. If supplied, \code{chitransform} returns the response
 time of a signal that travels upstream from the outlet (assuming n = 1).}
@@ -39,7 +39,7 @@ time of a signal that travels upstream from the outlet (assuming n = 1).}
 
 If \code{TRUE} (default), \code{upstream_area} is multiplied by the squared cell
 size, which is required if it is given in pixels, like the output of
-\code{\link{flow_accumulation}}. Set to \code{FALSE} if it is already in map units.}
+\code{\link{flowacc}}. Set to \code{FALSE} if it is already in map units.}
 }
 \value{
 numeric vector
@@ -53,10 +53,10 @@ Royden, 2013).
 }
 \examples{
 data(srtm_bigtujunga30m_utm11)
-DEM <- GRIDobj(srtm_bigtujunga30m_utm11)
+DEM <- terra::unwrap(srtm_bigtujunga30m_utm11)
 FD <- FLOWobj(DEM)
 S <- STREAMobj(FD, threshold = 1000)
-chi <- chitransform(S, flow_accumulation(FD))
+chi <- chitransform(S, flowacc(FD))
 plotdz(S, DEM, distance = chi)
 
 }

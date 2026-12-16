@@ -9,7 +9,7 @@ subgraph(s, nal)
 \arguments{
 \item{s}{STREAMobj}
 
-\item{nal}{GRIDobj, matrix or vector
+\item{nal}{SpatRaster, matrix or vector
 
 Logical (or numeric, where positive values are kept) node attribute list.}
 }

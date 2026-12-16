@@ -1,8 +1,6 @@
 test_that("Tests hillshade methods and missing data handling", {
   dem <- terra::rast(system.file("ex/elev.tif", package = "terra"))
   dem <- terra::project(dem, "EPSG:32632", res = 90.0)
-  expect_silent(hs <- hillshade(GRIDobj(dem), fused = TRUE))
-  expect_true(inherits(hs, "GRIDobj"))
   expect_silent(hs <- hillshade(dem, fused = TRUE))
   expect_true(inherits(hs, "SpatRaster"))
   expect_equal(terra::values(hs),

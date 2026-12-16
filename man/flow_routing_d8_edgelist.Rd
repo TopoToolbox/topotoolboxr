@@ -7,7 +7,7 @@
 flow_routing_d8_edgelist(dem, bc = NULL, hybrid = TRUE)
 }
 \arguments{
-\item{dem}{GRIDobj
+\item{dem}{SpatRaster
 
 Digital elevation model}
 

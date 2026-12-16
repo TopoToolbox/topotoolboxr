@@ -2,7 +2,7 @@
 #'
 #' Compute downstream pixel indices from flow directions.
 #'
-#' @param dem GRIDobj
+#' @param dem SpatRaster
 #'
 #' Digital elevation model
 #'
@@ -27,8 +27,7 @@ flow_routing_d8_edgelist <- function(dem,
                                      hybrid = TRUE) {
 
   # Input validation and value extraction
-  dem <- processgrid(dem)
-  dem <- dem$r
+  dem <- check_grid(dem, "dem")
 
   # Compute inputs from raw DEM
   sou_dir <- flow_routing_d8_carve(dem, bc = bc, hybrid = hybrid)

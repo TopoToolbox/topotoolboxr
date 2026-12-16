@@ -8,7 +8,6 @@ test_that("Tests flow_routing_d8_edgelist on a synthetic DEM.", {
   expect_error(flow_routing_d8_edgelist(demm))
   # Check proper input handling
   dem <- terra::rast(demm, crs = "EPSG:25833")
-  expect_silent(sou_tar <- flow_routing_d8_edgelist(GRIDobj(dem)))
   expect_silent(sou_tar <- flow_routing_d8_edgelist(dem))
   expect_equal(sou_tar$source,
                FLOWobj(dem)$source)

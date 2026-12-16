@@ -4,7 +4,7 @@
 #' `dim_cr` retrieves the dimensions of an object in the correct order for
 #' libtopotoolbox.
 #'
-#' @param x matrix | array | SpatRaster | GRIDobj | FLOWobj
+#' @param x matrix | array | SpatRaster | FLOWobj
 #' @return numeric vector
 #'
 #' Dimensions of the object
@@ -85,7 +85,7 @@ target_indices <- function(ttobj) {
 #'
 #' The TopoToolbox object for which to extract the node attribute list.
 #'
-#' @param k GRIDobj | matrix | array | float
+#' @param k SpatRaster | matrix | array | float
 #'
 #' The object from which node values will be extracted. If `k` is a `GridObject`
 #'  or a `matrix` or an `array` with the same shape as the underlying DEM of

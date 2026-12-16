@@ -11,23 +11,49 @@ digital elevation models (DEMs). It is intended to
 provide similar functionalities as the MATLAB version
 [TopoToolbox 3](http://github.com/TopoToolbox/topotoolbox3) and the Python version [pytopotoolbox](http://github.com/TopoToolbox/pytopotoolbox).
 
+# Reference
+
+`topotoolboxr` relies on the [libtopotoolbox](https://topotoolbox.github.io/libtopotoolbox/) C-library. If you use this software in your work, please cite the accompanying paper:
+
+Kearney, W.S., Aarnau, G., Bringezu, T., Dietze, M., Gailleton, B., Lamprecht, A.-L., Lenz, K., Ott, R., Scherler, D., Steer, P., Schwanghart, W. (2026): TopoToolbox 3, a laboratory for quantitative geomorphology, **Earth Surface Dynamics**, 14, 865–885. DOI: [10.5194/esurf-14-865-2026](http://dx.doi.org/10.5194/esurf-14-865-2026)
+
 # Quick start
 
 ```r
 library(topotoolboxr)
 data(srtm_bigtujunga30m_utm11)
 
-DEM <- GRIDobj(srtm_bigtujunga30m_utm11)
+DEM <- terra::unwrap(srtm_bigtujunga30m_utm11) # a terra SpatRaster
 FD  <- FLOWobj(DEM)                    # flow directions
-A   <- flow_accumulation(FD)           # upslope area (pixels)
+A   <- flowacc(FD)           # upslope area (pixels)
 S   <- STREAMobj(FD, threshold = 1000) # stream network
 
 plot(DEM)
 plot(S, add = TRUE, col = "blue")
 
 order <- streamorder(S)                # node attribute list
+plotc(S, order)
+
 chi   <- chitransform(S, A)
-plotdz(S, DEM, dunit = "km")           # long profiles
+plotdz(S, DEM, distance = chi)           # long profile in chi space
+```
+
+# Working with grids
+
+`topotoolboxr` works directly with the `SpatRaster` class of the
+[terra](https://rspatial.org/) package. There is no additional grid class: all
+functions take a `SpatRaster` and return one, so you can combine them freely
+with the functions of terra, for example `terra::crop()`, `terra::project()`
+or `terra::writeRaster()`.
+
+The functions require a grid that has a single layer, square cells (identical
+resolution in x and y direction) and a projected coordinate reference system.
+`check_grid()` tests whether a raster fulfills these requirements and tells
+you what to change if it does not. All functions call it internally.
+
+```r
+dem <- terra::rast("dem.tif")   # read your own DEM
+dem <- check_grid(dem)          # stops with an informative error if needed
 ```
 
 # Install as user
@@ -43,9 +69,9 @@ library(topotoolboxr)
 ```
 The following code should now work.
 ```
-DEM <- GRIDobj(srtm_bigtujunga30m_utm11)
+DEM <- terra::unwrap(srtm_bigtujunga30m_utm11)
 H <- hillshade(DEM)
-plot(H, col = "Grays")
+plot(H, col = grey.colors(256))
 ```
 If you see a hillshade of the Big Tujunga DEM, great!
 

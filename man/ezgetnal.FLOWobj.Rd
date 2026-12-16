@@ -19,7 +19,7 @@ scalar, an `ndarray` with the appropriate shape, filled
 with `k`, is returned.}
 }
 \value{
-GRIDobj or array
+SpatRaster or array
 }
 \description{
 Retrieve a node attribute list

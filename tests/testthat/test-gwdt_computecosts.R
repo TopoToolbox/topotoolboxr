@@ -5,14 +5,6 @@ test_that("Tests gwdt_computecosts on reference DEM", {
   demr <- terra::rast(demm, crs = "EPSG:25833")
   demp <- fillsinks(demr)
   flats <- identifyflats(demp)
-  expect_silent(costs <- gwdt_computecosts(flats = GRIDobj(flats),
-                                           original_dem = demr,
-                                           filled_dem = demp))
-  expect_true(inherits(costs, "GRIDobj"))
-  expect_silent(costs <- gwdt_computecosts(flats = flats,
-                                           original_dem = demr,
-                                           filled_dem = GRIDobj(demp)))
-  expect_true(inherits(costs, "GRIDobj"))
   expect_silent(costs <- gwdt_computecosts(flats = flats,
                                            original_dem = demr,
                                            filled_dem = demp))

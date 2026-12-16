@@ -7,12 +7,12 @@
 identifyflats(dem)
 }
 \arguments{
-\item{dem}{GRIDobj | SpatRaster
+\item{dem}{SpatRaster
 
 Digital elevation model}
 }
 \value{
-GRIDobj | SpatRaster
+SpatRaster
 
 Grid of identified flats, sills and presills
 }
@@ -27,7 +27,7 @@ have the same elevation. The function uses libtopotoolbox.
 \examples{
 
 data(srtm_bigtujunga30m_utm11)
-DEM <- GRIDobj(srtm_bigtujunga30m_utm11)
+DEM <- terra::unwrap(srtm_bigtujunga30m_utm11)
 DEMf <- fillsinks(DEM)
 I <- identifyflats(DEMf)
 plot(I)

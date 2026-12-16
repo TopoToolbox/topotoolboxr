@@ -38,12 +38,12 @@ test_that("STREAMobj2SpatVector handles networks without edges", {
 
 test_that("STREAMobj2SpatVector works on a real DEM", {
   data(srtm_bigtujunga30m_utm11)
-  DEM <- GRIDobj(srtm_bigtujunga30m_utm11)
+  DEM <- terra::unwrap(srtm_bigtujunga30m_utm11)
   S <- STREAMobj(FLOWobj(DEM), threshold = 1000)
   v <- STREAMobj2SpatVector(S)
   expect_equal(nrow(v), 222)
   expect_equal(nrow(terra::geom(v)), 13878) # one vertex per segment pixel
-  expect_equal(terra::crs(v), terra::crs(DEM$raster))
+  expect_equal(terra::crs(v), terra::crs(DEM))
   # The file round trip keeps the geometries
   f <- tempfile(fileext = ".gpkg")
   terra::writeVector(v, f)

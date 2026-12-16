@@ -11,7 +11,7 @@ ezgetnal(ttobj, k)
 
 The TopoToolbox object for which to extract the node attribute list.}
 
-\item{k}{GRIDobj | matrix | array | float
+\item{k}{SpatRaster | matrix | array | float
 
 The object from which node values will be extracted. If `k` is a `GridObject`
  or a `matrix` or an `array` with the same shape as the underlying DEM of

@@ -2,8 +2,6 @@ test_that("Tests gradient8 against known reference outputs.", {
   # Plain test
   dem <- terra::rast(system.file("ex/elev.tif", package = "terra"))
   dem <- terra::project(dem, "EPSG:32632", res = 90.0)
-  expect_silent(g <- gradient8(GRIDobj(dem)))
-  expect_true(inherits(g, "GRIDobj"))
   expect_silent(g <- gradient8(dem))
   expect_true(inherits(g, "SpatRaster"))
   expect_equal(sum(terra::values(g), na.rm = TRUE), 11937.3066)

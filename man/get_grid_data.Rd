@@ -7,7 +7,7 @@
 get_grid_data(dem)
 }
 \arguments{
-\item{dem}{GRIDobj | SpatRaster
+\item{dem}{SpatRaster
 
 Object for which to retrieve grid data}
 }
@@ -20,5 +20,5 @@ row-major order, 'cellsize', the horizontal resolution of the grid, and
 }
 \description{
 `get_grid_data` retrieves the values, cellsize and dimension of a provided
-GRIDobj or SpatRaster.
+SpatRaster.
 }

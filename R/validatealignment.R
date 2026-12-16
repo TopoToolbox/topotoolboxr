@@ -5,7 +5,7 @@
 #' `shape` attribute and, if coordinate information is available, the
 #' same coordinate system.
 #'
-#' @param ... matrix | array | GRIDobj | FLOWobj | STREAMobj
+#' @param ... matrix | array | SpatRaster | FLOWobj | STREAMobj
 #'
 #' Objects to test for alignment
 #'
@@ -24,27 +24,19 @@
 #' @export
 validatealignment <- function(...) {
   args <- list(...)
-  log_gri <- sapply(args, inherits, "GRIDobj")
-  log_ras <- sapply(args, inherits, "SpatRaster")
-  if (any(log_gri)) {
-    idx_crs <- which(log_gri)[1]
-    ini <- args[[idx_crs]]$raster
-  } else if (any(log_ras)) {
-    idx_crs <- which(log_ras)[1]
-    ini <- args[[idx_crs]]
-  } else {
-    idx_crs <- 1
-    ini <- args[[idx_crs]]
-  }
-
-  args <- args[-idx_crs]
+  # Objects that store their grid in a raster are compared by that raster
+  args <- lapply(args, function(a) {
+    if (inherits(a, "FLOWobj") || inherits(a, "STREAMobj")) a$raster else a
+  })
+  is_ras <- vapply(args, inherits, logical(1), "SpatRaster")
+  idx_ini <- if (any(is_ras)) which(is_ras)[1] else 1
+  ini <- args[[idx_ini]]
+  args <- args[-idx_ini]
   check <- logical(length(args))
 
   for (idx in seq_along(args)) {
-    if (inherits(args[[idx]], "GRIDobj")) {
-      check[idx] <- terra::compareGeom(ini, args[[idx]]$raster)
-    } else if (inherits(args[[idx]], "SpatRaster")) {
-      check[idx] <- terra::compareGeom(ini, args[[idx]])
+    if (inherits(args[[idx]], "SpatRaster") && inherits(ini, "SpatRaster")) {
+      check[idx] <- terra::compareGeom(ini, args[[idx]], stopOnError = FALSE)
     } else {
       check[idx] <- all(dim_cr(ini) == dim_cr(args[[idx]]))
     }

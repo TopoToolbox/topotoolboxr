@@ -7,20 +7,20 @@
 gwdt_computecosts(flats, original_dem, filled_dem)
 }
 \arguments{
-\item{flats}{GRIDobj | SpatRaster
+\item{flats}{SpatRaster
 
 Flat pixels as returned by identifyflats()}
 
-\item{original_dem}{GRIDobj | SpatRaster
+\item{original_dem}{SpatRaster
 
 Raw digital elevation model}
 
-\item{filled_dem}{GRIDobj | SpatRaster
+\item{filled_dem}{SpatRaster
 
 Processed digital elevation model}
 }
 \value{
-GRIDobj | SpatRaster
+SpatRaster
 
 Costs corresponding to each grid cell in the DEM
 }

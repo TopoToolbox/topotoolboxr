@@ -7,7 +7,7 @@
 gradient8(dem, unit = "tangent", use_mp = 0)
 }
 \arguments{
-\item{dem}{GRIDobj | SpatRaster
+\item{dem}{SpatRaster
 
 Digital elevation model}
 
@@ -39,7 +39,7 @@ positive values only.
 \examples{
 
 data(srtm_bigtujunga30m_utm11)
-DEM <- GRIDobj(srtm_bigtujunga30m_utm11)
+DEM <- terra::unwrap(srtm_bigtujunga30m_utm11)
 G <- gradient8(DEM)
 plot(G, range = c(0, 1))
 

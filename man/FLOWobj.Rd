@@ -7,9 +7,9 @@
 FLOWobj(dem, bc = NULL, hybrid = TRUE)
 }
 \arguments{
-\item{dem}{GRIDobj
+\item{dem}{SpatRaster
 
-The GRIDobj that will be the basis of the computation.}
+The SpatRaster that will be the basis of the computation.}
 
 \item{bc}{numeric array or matrix, optional
 
@@ -30,8 +30,8 @@ An object containing vectors of source and target pixels for each edge and
 an empty SpatRaster storing the spatial information of the original DEM.
 }
 \description{
-`FLOWobj`is the constructor for the FLOWobj. It takes a GRIDobj from
-topotoolboxr or a SpatRaster from terra as input, computes flow directions
+`FLOWobj`is the constructor for the FLOWobj. It takes a SpatRaster from
+terra as input, computes flow directions
 and returns them as a FLOWobj. A FLOWobj stores flow directions as a
 topologically sorted edge list.
 }
@@ -42,7 +42,7 @@ which could lead to issues when using very large DEMs.
 \examples{
 
 data(srtm_bigtujunga30m_utm11)
-DEM <- GRIDobj(srtm_bigtujunga30m_utm11)
+DEM <- terra::unwrap(srtm_bigtujunga30m_utm11)
 FD <- FLOWobj(DEM)
 
 }

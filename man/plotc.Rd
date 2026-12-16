@@ -20,7 +20,7 @@ plotc(
 \arguments{
 \item{s}{STREAMobj}
 
-\item{nal}{GRIDobj, matrix or vector
+\item{nal}{SpatRaster, matrix or vector
 
 The node attribute list that determines the colors, see
 \code{\link{ezgetnal.STREAMobj}}.}
@@ -28,7 +28,7 @@ The node attribute list that determines the colors, see
 \item{add}{logical, optional
 
 If \code{TRUE}, the network is added to the current plot, for example to a
-plotted GRIDobj. Defaults to \code{FALSE}, which starts a new plot that
+plotted SpatRaster. Defaults to \code{FALSE}, which starts a new plot that
 covers the extent of the underlying grid.}
 
 \item{col}{character vector or function, optional
@@ -76,16 +76,16 @@ edge of the network is colored by the mean of the values at its two nodes.
 }
 \examples{
 data(srtm_bigtujunga30m_utm11)
-DEM <- GRIDobj(srtm_bigtujunga30m_utm11)
+DEM <- terra::unwrap(srtm_bigtujunga30m_utm11)
 FD <- FLOWobj(DEM)
 S <- STREAMobj(FD, threshold = 1000)
 
 # Streams colored by elevation on top of the hillshade
-plot(hillshade(DEM), legend = FALSE, col = "Grays")
+plot(hillshade(DEM), legend = FALSE, col = grey.colors(64))
 plotc(S, DEM, add = TRUE, col = "Spectral", legend_label = "z (m)")
 
 # Normalized steepness index, with a fixed color range
-k <- ksn(S, DEM, flow_accumulation(FD), impose = TRUE)
+k <- ksn(S, DEM, flowacc(FD), impose = TRUE)
 plotc(S, k, zlim = c(0, 200), lwd = 2, legend_label = "ksn")
 
 }

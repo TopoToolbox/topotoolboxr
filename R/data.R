@@ -9,7 +9,7 @@
 #' @examples
 #' library(topotoolboxr)
 #' data(srtm_bigtujunga30m_utm11)
-#' dem <- GRIDobj(srtm_bigtujunga30m_utm11)
+#' dem <- terra::unwrap(srtm_bigtujunga30m_utm11)
 #' plot(dem)
 #'
 #' @source USGS SRTM

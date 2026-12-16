@@ -7,7 +7,7 @@
 validatealignment(...)
 }
 \arguments{
-\item{...}{matrix | array | GRIDobj | FLOWobj | STREAMobj
+\item{...}{matrix | array | SpatRaster | FLOWobj | STREAMobj
 
 Objects to test for alignment}
 }

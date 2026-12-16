@@ -6,7 +6,7 @@
 #'
 #' @param s STREAMobj
 #'
-#' @param dem GRIDobj, matrix or vector
+#' @param dem SpatRaster, matrix or vector
 #'
 #' The elevations, as a grid or as a node attribute list.
 #'
@@ -34,7 +34,7 @@ imposemin <- function(s, dem, minimum_slope = 0) {
 #'
 #' @param s STREAMobj
 #'
-#' @param dem GRIDobj, matrix or vector
+#' @param dem SpatRaster, matrix or vector
 #'
 #' The elevations, as a grid or as a node attribute list.
 #'
@@ -61,13 +61,13 @@ stream_gradient <- function(s, dem, impose = FALSE) {
 #'
 #' @param s STREAMobj
 #'
-#' @param dem GRIDobj, matrix or vector
+#' @param dem SpatRaster, matrix or vector
 #'
 #' The elevations, as a grid or as a node attribute list.
 #'
-#' @param a GRIDobj, matrix or vector
+#' @param a SpatRaster, matrix or vector
 #'
-#' Upslope area in pixels, for example from \code{\link{flow_accumulation}}.
+#' Upslope area in pixels, for example from \code{\link{flowacc}}.
 #'
 #' @param impose logical, optional
 #'
@@ -98,7 +98,7 @@ ksn <- function(s, dem, a, impose = FALSE, theta = 0.45) {
 #'
 #' @param s STREAMobj
 #'
-#' @param upstream_area GRIDobj, matrix or vector
+#' @param upstream_area SpatRaster, matrix or vector
 #'
 #' Upslope area, as a grid aligned with the STREAMobj or as a node attribute
 #' list.
@@ -112,7 +112,7 @@ ksn <- function(s, dem, a, impose = FALSE, theta = 0.45) {
 #'
 #' The m/n ratio (concavity). Defaults to 0.45.
 #'
-#' @param k GRIDobj, matrix or vector, optional
+#' @param k SpatRaster, matrix or vector, optional
 #'
 #' Erosional efficiency. If supplied, \code{chitransform} returns the response
 #' time of a signal that travels upstream from the outlet (assuming n = 1).
@@ -121,7 +121,7 @@ ksn <- function(s, dem, a, impose = FALSE, theta = 0.45) {
 #'
 #' If \code{TRUE} (default), \code{upstream_area} is multiplied by the squared cell
 #' size, which is required if it is given in pixels, like the output of
-#' \code{\link{flow_accumulation}}. Set to \code{FALSE} if it is already in map units.
+#' \code{\link{flowacc}}. Set to \code{FALSE} if it is already in map units.
 #'
 #' @return numeric vector
 #'
@@ -133,10 +133,10 @@ ksn <- function(s, dem, a, impose = FALSE, theta = 0.45) {
 #'
 #' @examples
 #' data(srtm_bigtujunga30m_utm11)
-#' DEM <- GRIDobj(srtm_bigtujunga30m_utm11)
+#' DEM <- terra::unwrap(srtm_bigtujunga30m_utm11)
 #' FD <- FLOWobj(DEM)
 #' S <- STREAMobj(FD, threshold = 1000)
-#' chi <- chitransform(S, flow_accumulation(FD))
+#' chi <- chitransform(S, flowacc(FD))
 #' plotdz(S, DEM, distance = chi)
 #'
 #' @export

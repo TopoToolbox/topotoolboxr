@@ -1,30 +1,19 @@
-#' randomize
+#' Random grid
 #'
-#' The function returns a GRIDobj with random uniform number.
-#
-#' @param x \code{GRIDobj} 
+#' The function returns a grid with the geometry of \code{x} that is filled
+#' with random uniform numbers.
 #'
+#' @param x \code{SpatRaster} that provides the geometry
 #' @param \dots Further arguments passed to the runif function
-#' 
-#' @return GRIDobj
-#'
+#' @return SpatRaster
 #' @examples
-#'
-#' \dontrun{
-#'
-#' ## load example data set
 #' data(srtm_bigtujunga30m_utm11)
-#' DEM <- GRIDobj(srtm_bigtujunga30m_utm11)
+#' DEM <- terra::unwrap(srtm_bigtujunga30m_utm11)
 #' R <- randomize(DEM)
-#' }
-#'
-#' @author Wolfgang Schwanghart
-#'
+#' plot(R)
 #' @export
 randomize <- function(x, ...) {
-  
-  n <- prod(dim_cr(x))
-  values(x$raster) <- stats::runif(n,...)
-  
+  x <- check_grid(x, "x")
+  terra::values(x) <- stats::runif(prod(dim_cr(x)), ...)
   x
 }

@@ -27,7 +27,7 @@ system of the underlying grid. The vector can be written to a file with
 }
 \examples{
 data(srtm_bigtujunga30m_utm11)
-DEM <- GRIDobj(srtm_bigtujunga30m_utm11)
+DEM <- terra::unwrap(srtm_bigtujunga30m_utm11)
 S <- STREAMobj(FLOWobj(DEM), threshold = 1000)
 v <- STREAMobj2SpatVector(S)
 v

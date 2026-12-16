@@ -9,11 +9,11 @@ plotdz(s, z, distance = NULL, add = FALSE, dunit = "m", doffset = 0, ...)
 \arguments{
 \item{s}{STREAMobj}
 
-\item{z}{GRIDobj, matrix or vector
+\item{z}{SpatRaster, matrix or vector
 
 The node attribute list for the y axis.}
 
-\item{distance}{GRIDobj, matrix or vector, optional
+\item{distance}{SpatRaster, matrix or vector, optional
 
 The node attribute list for the x axis. Defaults to the distance from the
 outlet.}
@@ -41,7 +41,7 @@ network against the distance from the outlet (long profile).
 }
 \examples{
 data(srtm_bigtujunga30m_utm11)
-DEM <- GRIDobj(srtm_bigtujunga30m_utm11)
+DEM <- terra::unwrap(srtm_bigtujunga30m_utm11)
 FD <- FLOWobj(DEM)
 S <- STREAMobj(FD, threshold = 1000)
 plotdz(S, DEM, dunit = "km")

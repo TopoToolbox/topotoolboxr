@@ -9,7 +9,7 @@ upstreamto(s, nodes)
 \arguments{
 \item{s}{STREAMobj}
 
-\item{nodes}{GRIDobj, matrix or vector
+\item{nodes}{SpatRaster, matrix or vector
 
 Logical node attribute list that is true for the nodes of interest.}
 }

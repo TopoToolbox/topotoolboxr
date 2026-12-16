@@ -7,7 +7,7 @@
 fillsinks(dem, bc = NULL, hybrid = TRUE)
 }
 \arguments{
-\item{dem}{GRIDobj | SpatRaster
+\item{dem}{SpatRaster
 
 Digital elevation model}
 
@@ -24,7 +24,7 @@ True. Hybrid reconstruction is faster but requires additional memory be
 allocated for a queue.}
 }
 \value{
-GRIDobj | SpatRaster
+SpatRaster
 
 Filled digital elevation model
 }
@@ -34,7 +34,7 @@ Fill sinks (depressions) in the digital elevation model (DEM)
 \examples{
 
 data(srtm_bigtujunga30m_utm11)
-DEM <- GRIDobj(srtm_bigtujunga30m_utm11)
+DEM <- terra::unwrap(srtm_bigtujunga30m_utm11)
 DEM <- fillsinks(DEM)
 
 }
