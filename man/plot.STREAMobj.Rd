@@ -12,7 +12,7 @@
 \item{add}{logical, optional
 
 If \code{TRUE}, the network is added to the current plot, for example to a
-plotted GRIDobj. Defaults to \code{FALSE}, which starts a new plot that covers
+plotted SpatRaster. Defaults to \code{FALSE}, which starts a new plot that covers
 the extent of the underlying grid.}
 
 \item{...}{Further arguments passed to \code{\link[graphics]{lines}}, such as \code{col}
@@ -26,7 +26,7 @@ Plots the stream network as lines.
 }
 \examples{
 data(srtm_bigtujunga30m_utm11)
-DEM <- GRIDobj(srtm_bigtujunga30m_utm11)
+DEM <- terra::unwrap(srtm_bigtujunga30m_utm11)
 FD <- FLOWobj(DEM)
 S <- STREAMobj(FD, threshold = 1000)
 plot(DEM)

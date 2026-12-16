@@ -9,7 +9,7 @@ stream_gradient(s, dem, impose = FALSE)
 \arguments{
 \item{s}{STREAMobj}
 
-\item{dem}{GRIDobj, matrix or vector
+\item{dem}{SpatRaster, matrix or vector
 
 The elevations, as a grid or as a node attribute list.}
 

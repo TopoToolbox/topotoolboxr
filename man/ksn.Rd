@@ -9,11 +9,11 @@ ksn(s, dem, a, impose = FALSE, theta = 0.45)
 \arguments{
 \item{s}{STREAMobj}
 
-\item{dem}{GRIDobj, matrix or vector
+\item{dem}{SpatRaster, matrix or vector
 
 The elevations, as a grid or as a node attribute list.}
 
-\item{a}{GRIDobj, matrix or vector
+\item{a}{SpatRaster, matrix or vector
 
 Upslope area in pixels, for example from \code{\link{flow_accumulation}}.}
 

@@ -8,11 +8,11 @@
 #' then calculates the gray-weighted distance transform on flat areas seeded
 #' at sill pixels.
 #'
-#' @param dem GRIDobj | SpatRaster
+#' @param dem SpatRaster
 #'
 #' Digital elevation model
 #'
-#' @return GRIDobj | SpatRaster
+#' @return SpatRaster
 #'
 #' GWDT distances for each grid cell.
 #'
@@ -20,9 +20,7 @@
 
 gwdt <- function(dem) {
   # Input validation and value extraction
-  dem <- processgrid(dem)
-  provided_go <- dem$provided_go
-  dem <- dem$r
+  dem <- check_grid(dem, "dem")
 
   demf <- fillsinks(dem)
   flats <- identifyflats(demf)
@@ -45,8 +43,5 @@ gwdt <- function(dem) {
   # Write results into grid
   dist <- dem
   terra::values(dist) <- result
-  if (provided_go) {
-    dist <- GRIDobj(dist)
-  }
   dist
 }

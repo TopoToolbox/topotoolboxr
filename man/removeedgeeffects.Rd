@@ -13,7 +13,7 @@ removeedgeeffects(s, fd, dem = NULL)
 
 The FLOWobj from which \code{s} was derived.}
 
-\item{dem}{GRIDobj, optional
+\item{dem}{SpatRaster, optional
 
 If supplied, pixels that are adjacent to missing values (\code{NA}) in \code{dem} are
 treated like boundary pixels.}

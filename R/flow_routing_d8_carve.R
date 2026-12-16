@@ -2,7 +2,7 @@
 #'
 #' Compute the flow routing using the D8 algorithm with carving for flat areas.
 #'
-#' @param dem GRIDobj | SpatRaster
+#' @param dem SpatRaster
 #'
 #' Digital elevation model
 #'
@@ -20,7 +20,7 @@
 #'
 #' @return list
 #'
-#' A list containing two GRIDobj or SpatRaster representing the source cells for
+#' A list containing two SpatRaster representing the source cells for
 #' flow routing (source) and the flow direction for each grid cell (direction).
 #'
 #' @export
@@ -30,9 +30,7 @@ flow_routing_d8_carve <- function(dem,
                                   hybrid = TRUE) {
 
   # Input validation and value extraction
-  dem <- processgrid(dem)
-  provided_go <- dem$provided_go
-  dem <- dem$r
+  dem <- check_grid(dem, "dem")
 
   # Prepare inputs for flow routing based on raw DEM
   demf <- fillsinks(dem, bc = bc, hybrid = hybrid)
@@ -61,9 +59,5 @@ flow_routing_d8_carve <- function(dem,
   terra::values(source) <- results$sourceR
   direction <- demf
   terra::values(direction) <- results$directionR
-  if (provided_go) {
-    source <- GRIDobj(source)
-    direction <- GRIDobj(direction)
-  }
   list("source" = source, "direction" = direction)
 }

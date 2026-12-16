@@ -3,8 +3,6 @@ test_that("Tests identifyflats on reference DEM.", {
   demm <- matrix(1, nrow = 5, ncol = 5)
   demm[1, 1] <- NaN
   dem <- terra::rast(demm, crs = "EPSG:25833")
-  expect_silent(flats <- identifyflats(GRIDobj(dem)))
-  expect_true(inherits(flats, "GRIDobj"))
   expect_silent(flats <- identifyflats(dem))
   expect_true(inherits(flats, "SpatRaster"))
   expect_equal(c(sum(terra::values(flats) == 0),

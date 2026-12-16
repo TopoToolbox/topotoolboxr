@@ -16,11 +16,11 @@
 #' topography is initiated with the DEM and only updates lower than
 #' the DEM are accepted.
 #'
-#' @param dem GRIDobj; Digital elevation model
-#' @param threshold_slope float | GRIDobj; The threshold
-#'     slope. Spatially variable slopes can be provided as a GRIDobj.
+#' @param dem SpatRaster; Digital elevation model
+#' @param threshold_slope float | SpatRaster; The threshold
+#'     slope. Spatially variable slopes can be provided as a SpatRaster.
 #'
-#' @return GRIDobj; The reconstructed topography. The excess
+#' @return SpatRaster; The reconstructed topography. The excess
 #'     topography is the difference between the original DEM and the
 #'     reconstructed one.
 #'
@@ -29,14 +29,14 @@
 #' \dontrun{
 #'
 #' data(srtm_bigtujunga30m_utm11)
-#' DEM <- GRIDobj(srtm_bigtujunga30m_utm11)
+#' DEM <- terra::unwrap(srtm_bigtujunga30m_utm11)
 #' DEMext <- excesstopography(DEM, tan(20*pi/180))
 #'
 #' data(srtm_bigtujunga30m_utm11)
-#' DEM <- GRIDobj(srtm_bigtujunga30m_utm11)
+#' DEM <- terra::unwrap(srtm_bigtujunga30m_utm11)
 #' R <- randomize(DEM,0,.5)
 #' E <- excesstopography(DEM,R)
-#' plot(hillshade(E),col = "Grays")
+#' plot(hillshade(E), col = grey.colors(256))
 #' 
 #' }
 #' 
@@ -44,9 +44,7 @@
 
 excesstopography <- function(dem, threshold_slope) {
   # Input validation
-  dem <- processgrid(dem)
-  provided_go <- dem$provided_go
-  dem <- dem$r
+  dem <- check_grid(dem, "dem")
 
   # Preallocate output
   ext <- dem
@@ -58,7 +56,8 @@ excesstopography <- function(dem, threshold_slope) {
   if (is.numeric(threshold_slope)) {
     threshold_grid <- as.single(rep(threshold_slope, length(dem$z)))
   } else {
-    threshold_grid <- as.single(get_grid_data(processgrid(threshold_slope)$r)$z)
+    threshold_grid <- as.single(get_grid_data(check_grid(threshold_slope,
+                                                       "threshold_slope"))$z)
   }
   output <- single(length(dem$z))
   result <- .C(
@@ -72,8 +71,5 @@ excesstopography <- function(dem, threshold_slope) {
   )$outputR
 
   terra::values(ext) <- result
-  if (provided_go) {
-    ext <- GRIDobj(ext)
-  }
   return(ext)
 }

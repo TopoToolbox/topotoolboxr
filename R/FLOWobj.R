@@ -1,14 +1,14 @@
 #' Create instance of a FLOWobj
 #'
 #' @description
-#' `FLOWobj`is the constructor for the FLOWobj. It takes a GRIDobj from
-#' topotoolboxr or a SpatRaster from terra as input, computes flow directions
+#' `FLOWobj`is the constructor for the FLOWobj. It takes a SpatRaster from
+#' terra as input, computes flow directions
 #' and returns them as a FLOWobj. A FLOWobj stores flow directions as a
 #' topologically sorted edge list. 
 #'
-#' @param dem GRIDobj
+#' @param dem SpatRaster
 #'
-#' The GRIDobj that will be the basis of the computation.
+#' The SpatRaster that will be the basis of the computation.
 #'
 #' @param bc numeric array or matrix, optional
 #'
@@ -34,7 +34,7 @@
 #' @examples
 #'
 #' data(srtm_bigtujunga30m_utm11)
-#' DEM <- GRIDobj(srtm_bigtujunga30m_utm11)
+#' DEM <- terra::unwrap(srtm_bigtujunga30m_utm11)
 #' FD <- FLOWobj(DEM)
 #'
 #' @export
@@ -42,8 +42,7 @@ FLOWobj <- function(dem,
                     bc = NULL,
                     hybrid = TRUE) {
   # Input validation
-  dem <- processgrid(dem)
-  dem <- dem$r
+  dem <- check_grid(dem, "dem")
 
   # Initial computations
   d <- get_grid_data(dem)
@@ -303,16 +302,16 @@ target_indices.FLOWobj <- function(ttobj) {
 #' scalar, an `ndarray` with the appropriate shape, filled
 #' with `k`, is returned.
 #'
-#' @return GRIDobj or array
+#' @return SpatRaster or array
 #'
 #' @export
 ezgetnal.FLOWobj <- function(ttobj, k) {
   ncells <- prod(dim_cr(ttobj))
-  if (inherits(k, "GRIDobj") || inherits(k, "SpatRaster")) {
+  if (inherits(k, "SpatRaster")) {
     if (!validatealignment(ttobj$raster, k)) {
       stop("Grid 'k' is not aligned with the FLOWobj.", call. = FALSE)
     }
-    return(get_grid_data(processgrid(k)$r)$z) # already row-major
+    return(get_grid_data(k)$z) # already row-major
   }
   if (is.matrix(k)) {
     if (!identical(dim(k), as.integer(rev(dim_cr(ttobj))))) {

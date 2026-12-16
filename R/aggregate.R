@@ -1,86 +1,113 @@
-#' Aggregate a GRIDobj or point data set to the resolution of a GRIDobj
+#' Aggregate a grid or point data to the geometry of a grid
 #'
-#' This function resamples the grid grid1 to match the extent and resolution of
-#' grid B. grid2 must spatially overlap with A. By default, the function uses the
-#' mean to calculate new grid values, but any other function that takes
-#' returns a scalar (e.g. median, std, ...) can be used, too.
+#' @description
+#' \code{aggregate_grid} resamples a grid, or point data, to the extent and
+#' resolution of a coarser target grid. By default the mean of the values in
+#' each target cell is calculated, but other summary functions can be used,
+#' too. Point data can be supplied as coordinates (and attributes), which is
+#' particularly useful if the point density per cell is greater than one.
 #'
-#' Values to be aggregated can also be supplied as list of coordinates
-#' (and attributes). This is particularly useful if point density for
-#' each pixel is greater than one.
+#' Exactly one of \code{grid1}, \code{xy} and \code{xyz} must be supplied.
 #'
-#' @param grid1 \code{GRIDobj} that will be aggregated
+#' @param grid2 SpatRaster
 #'
-#' @param grid2 \code{GRIDobj} of coarser resolution to be aggregated to
+#' The target grid whose extent, resolution and coordinate reference system
+#' the result will have. It does not need to have values.
 #'
-#' @param xy \code{data.frame} or \code{matrix} with x and y coordinates
-#' of irregular spaced geodata points. The output will be converted to a
-#' spatial grid of the same resolution and CRS as B. Grid values will be
-#' assigned \code{TRUE}.
+#' @param grid1 SpatRaster, optional
 #'
-#' @param xyz \code{data.frame} or \code{matrix} with x, y and z coordinates
-#' of irregular spaced geodata points. The output will be converted to a
-#' spatial grid of the same resolution and CRS as B.
+#' The grid that will be aggregated. Its cells are treated as points at their
+#' centers.
 #'
-#' @param aggfun \code{Character} value, name of the function that is used
-#' to calculate the new aggregated values. Keywords may be
-#' \code{"mean"}, \code{"median"}, \code{"sd"}, \code{"min"}, \code{"max"}.
-#' Default is \code{"mean"}.
+#' @param xy data.frame or matrix, optional
 #'
-#' @return Returns an aggregated \code{GRIDobj}
+#' x and y coordinates of irregularly spaced points, in the coordinate
+#' reference system of \code{grid2}. The result is 1 in cells that contain at
+#' least one point and 0 elsewhere.
+#'
+#' @param xyz data.frame or matrix, optional
+#'
+#' x, y and z coordinates of irregularly spaced points, in the coordinate
+#' reference system of \code{grid2}. The result holds the summarized z values
+#' of the points in each cell, and \code{NA} in cells without points.
+#'
+#' @param aggfun character, optional
+#'
+#' Name of the function that is used to summarize the values in each cell.
+#' One of \code{"mean"} (default), \code{"median"}, \code{"sd"}, \code{"min"},
+#' \code{"max"}, \code{"sum"}, \code{"first"}, \code{"last"} or
+#' \code{"count"}.
+#'
+#' @return SpatRaster
+#'
+#' The aggregated grid with the geometry of \code{grid2}.
 #'
 #' @examples
-#'
-#' ## load example data set
 #' data(srtm_bigtujunga30m_utm11)
-#' DEM <- GRIDobj(srtm_bigtujunga30m_utm11)
+#' DEM <- terra::unwrap(srtm_bigtujunga30m_utm11)
 #'
-#' ## create GRIDobj with 100 m resolution and the same extent as DEM
-#' grid2 <- GRIDobj(terra::rast(res = c(1000, 1000), ext = ext(DEM$raster)))
+#' # A coarse grid (1 km) with the same extent and CRS as the DEM
+#' coarse <- terra::rast(terra::ext(DEM), resolution = 1000,
+#'                       crs = terra::crs(DEM))
 #'
-#' ## aggregate and plot DEM based on coarse GRIDobj grid2
-#' grid3 <- aggregate(DEM, grid2)
-#' plot(grid3)
+#' # Aggregate the DEM to the coarse grid
+#' DEM1000 <- aggregate_grid(coarse, grid1 = DEM)
+#' plot(DEM1000)
 #'
-#' ## create 100 random points and aggregate to geometry of GRIDobj grid2
-#' pts <- data.frame(x = runif(100, ext(DEM$raster)[1], ext(DEM$raster)[2]),
-#'                   y = runif(100, ext(DEM$raster)[3], ext(DEM$raster)[4]),
-#'                   z = rnorm(100))
-#' D <- aggregate(grid2 = grid2, xyz = pts)
-#' plot(D)
+#' # Aggregate 1000 random points to the coarse grid
+#' e <- as.vector(terra::ext(DEM))
+#' pts <- data.frame(x = runif(1000, e[1], e[2]),
+#'                   y = runif(1000, e[3], e[4]),
+#'                   z = rnorm(1000))
+#' P <- aggregate_grid(coarse, xyz = pts)
+#' plot(P)
 #'
 #' @author Michael Dietze, Wolfgang Schwanghart
 #'
-#' @exportS3Method stats::aggregate
-aggregate.GRIDobj <- function(grid1, grid2, xy, xyz, aggfun = "mean") {
-  ## CHECKS OF INPUT DATA -----------------------------------------------------
-  ## check input data set grid2
-  if (missing(grid2)) {
-    stop("GRIDobj grid2 is missing. Cannot aggregate!")
+#' @export
+aggregate_grid <- function(grid2, grid1 = NULL, xy = NULL, xyz = NULL,
+                           aggfun = "mean") {
+  if (!inherits(grid2, "SpatRaster")) {
+    stop("'grid2' must be a SpatRaster.", call. = FALSE)
+  }
+  n_given <- sum(!is.null(grid1), !is.null(xy), !is.null(xyz))
+  if (n_given != 1) {
+    stop("Exactly one of 'grid1', 'xy' and 'xyz' must be supplied.",
+         call. = FALSE)
   }
 
-  ## ANALYSIS PART ------------------------------------------------------------
-  grid2 <- grid2$raster
-  ## Case 1: GRIDobj grid1 is given
-  if (!missing(grid1)) {
-    grid1 <- grid1$raster
-    ## convert GRIDobj to xyz form
-    xyz <- GRIDobj2xyz(grid1)
-    coords <- terra::crs(grid1)
-    ## case grid2, xy or xyz points are given
-  } else if (missing(xy) || !missing(xyz)) {
-    ## check/set z values if not provided
-    if (missing(xyz)) {
-      xyz <- cbind(xy, rep(TRUE, nrow(xy)))
+  background <- NA
+  if (!is.null(grid1)) {
+    if (!inherits(grid1, "SpatRaster")) {
+      stop("'grid1' must be a SpatRaster.", call. = FALSE)
     }
+    cells <- terra::as.data.frame(grid1, xy = TRUE, na.rm = TRUE)
+    pts <- terra::vect(as.matrix(cells[, 1:2]), type = "points",
+                       crs = terra::crs(grid1))
+    pts$z <- cells[[3]]
+    if (nzchar(terra::crs(grid1)) && nzchar(terra::crs(grid2)) &&
+          !terra::same.crs(grid1, grid2)) {
+      pts <- terra::project(pts, terra::crs(grid2))
+    }
+  } else {
+    if (!is.null(xy)) {
+      coords <- as.matrix(xy)
+      z <- rep(1, nrow(coords))
+      background <- 0
+      aggfun <- "max"
+    } else {
+      coords <- as.matrix(xyz)
+      if (ncol(coords) < 3) {
+        stop("'xyz' must have three columns: x, y and z.", call. = FALSE)
+      }
+      z <- coords[, 3]
+    }
+    pts <- terra::vect(coords[, 1:2, drop = FALSE], type = "points",
+                       crs = terra::crs(grid2))
+    pts$z <- z
   }
-
-  # build GRIDobj from spatial points
-  grid3 <- terra::rasterize(x = xyz, y = grid2, value = xyz[, 3], fun = aggfun)
-  if (!missing(grid1)) {
-    terra::crs(grid3) <- coords
-  }
-
-  ## RETURN OUTPUT ------------------------------------------------------------
-  return(GRIDobj(grid3))
+  out <- terra::rasterize(pts, grid2, field = "z", fun = aggfun,
+                          background = background)
+  names(out) <- ""
+  out
 }

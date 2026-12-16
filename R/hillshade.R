@@ -2,7 +2,7 @@
 #'
 #' Compute a hillshade of a digital elevation model
 #'
-#' @param dem GRIDobj | SpatRaster (terra); Digital elevation model
+#' @param dem SpatRaster; Digital elevation model
 #' @param azimuth float; The azimuth angle of the light source measured in
 #' degrees clockwise from north. Defaults to 315 degrees.
 #' @param altitude float; The altitude angle of the light source measured in
@@ -14,14 +14,14 @@
 #' have a small DEM, and are repeatedly creating hillshades consider setting to
 #' FALSE for increased performance. Defaults to TRUE.
 #'
-#' @return GRIDobj | SpatRaster (terra); Hillshade
+#' @return SpatRaster; Hillshade
 #'
 #' @examples
 #'
 #' data(srtm_bigtujunga30m_utm11)
-#' DEM <- GRIDobj(srtm_bigtujunga30m_utm11)
+#' DEM <- terra::unwrap(srtm_bigtujunga30m_utm11)
 #' HS <- hillshade(DEM)
-#' plot(HS, col = "Grays")
+#' plot(HS, col = grey.colors(256))
 #'
 #' @export
 
@@ -31,9 +31,7 @@ hillshade <- function(dem,
                       exaggerate = 1.0,
                       fused = TRUE) {
   # Input validation
-  dem <- processgrid(dem)
-  provided_go <- dem$provided_go
-  dem <- dem$r
+  dem <- check_grid(dem, "dem")
   if (!is.numeric(azimuth) || azimuth < 0 || azimuth > 360) {
     stop("'azimuth' must be numeric and between 0 and 360 degrees.")
   }
@@ -92,8 +90,5 @@ hillshade <- function(dem,
 
   # Write result into the pre-allocated SpatRaster (terra)
   terra::values(hs) <- result
-  if (provided_go) {
-    hs <- GRIDobj(hs)
-  }
   return(hs)
 }

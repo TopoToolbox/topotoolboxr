@@ -19,9 +19,9 @@ test_that("Tests flow_accumulation inputs/outputs on synthetic data.", {
   expect_no_error(fd <- FLOWobj(dem))
   # Check known outputs
   fa <- flow_accumulation(fd)
-  expect_true(inherits(fa, "GRIDobj"))
+  expect_true(inherits(fa, "SpatRaster"))
   expect_equal(
-    c(terra::values(fa$raster)),
+    c(terra::values(fa)),
     c(1, 1, 3, 1, 2, 1, 1, 1, 1, 1, 1, 1, 5, 3, 1, 1, 3, 2, 2, 1, 3, 4, 1, 28,
       24, 19, 13, 8, 3, 1, 1, 2, 9, 3, 1, 2, 2, 2, 2, 1, 1, 1, 3, 1, 2, 1, 1, 1,
       1, 1)
@@ -31,14 +31,16 @@ test_that("Tests flow_accumulation inputs/outputs on synthetic data.", {
 test_that("flow_accumulation accepts weights as matrix, grid or vector", {
   # Plane dipping east: water flows along rows
   z <- matrix(rep(7:1, each = 5), 5, 7)
-  dem <- GRIDobj(z, 1)
+  dem <- mat2rast(z)
   fd <- FLOWobj(dem)
   w <- matrix(seq_len(35), 5, 7)
-  acc <- function(x) terra::values(flow_accumulation(fd, x)$raster, mat = FALSE)
+  acc <- function(x) terra::values(flow_accumulation(fd, x), mat = FALSE)
 
   from_matrix <- acc(w)
   expect_equal(from_matrix, acc(c(t(w))))
-  expect_equal(from_matrix, acc(GRIDobj(dem, Z = w)))
+  w_rast <- dem
+  terra::values(w_rast) <- c(t(w))
+  expect_equal(from_matrix, acc(w_rast))
   expect_equal(sum(acc(1)), sum(acc(matrix(1, 5, 7))))
   expect_error(flow_accumulation(fd, t(w)), "does not match")
   expect_error(flow_accumulation(fd, 1:3), "one value per cell")

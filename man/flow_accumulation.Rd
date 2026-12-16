@@ -20,9 +20,9 @@ If an ndarray is provided, it must match the shape of the flow grid., by
 default 1.0}
 }
 \value{
-GRIDobj
+SpatRaster
 
-A new GRIDobj containing the flow accumulation grid.
+A new SpatRaster containing the flow accumulation grid.
 }
 \description{
 Computes the flow accumulation for a given flow network stored as FLOWobj
@@ -32,7 +32,7 @@ flow each cell receives from its upstream neighbors.
 \examples{
 
 data(srtm_bigtujunga30m_utm11)
-DEM <- GRIDobj(srtm_bigtujunga30m_utm11)
+DEM <- terra::unwrap(srtm_bigtujunga30m_utm11)
 FD <- FLOWobj(DEM)
 FA <- flow_accumulation(FD)
 

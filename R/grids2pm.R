@@ -1,51 +1,37 @@
-#' Convert several GRIDobj objects to a predictor matrix
+#' Convert several grids to a predictor matrix
 #'
-#' The function organises all input \code{GRIDobj} values columnwise into
-#' a matrix. It then identifies row (i.e. shared pixels) that exhibit NA
-#' values and removed those. Note that all input data set must match in
-#' terms of spatial extent and resolution.
+#' The function organises all input grid values columnwise into a matrix. It
+#' then identifies rows (i.e. shared pixels) that contain \code{NA} values and
+#' removes them. Note that all input grids must match in terms of spatial
+#' extent and resolution.
 #'
-#' @param \dots \code{GRIDobj} objects to be processed
-#'
+#' @param \dots \code{SpatRaster} grids to be processed. The argument names
+#' are used as the names of the columns.
 #' @return A \code{list} with \code{X}, the predictor matrix (i.e.
 #' column-wise organised grid values pruned from NA-values), \code{ix}, an
 #' index vector indicating the positions of the NA-free values in the original
-#' data sets, and \code{txt}, the names of the input data sets.
-#'
+#' grids (1-based, in row-major order), and \code{txt}, the names of the
+#' input grids.
 #' @examples
-#'
-#' \dontrun{
-#' ## load example data set
 #' data(srtm_bigtujunga30m_utm11)
-#' DEM <- GRIDobj(srtm_bigtujunga30m_utm11)
-#'
-#' ## get gradient, curvature and logs of flow accumulation values
-#' G <- gradient8(dem = DEM)
-#' C <- curvature(GRIDobj = DEM)
-#' A <- flowacc(GRIDobj = fillsinks(GRIDobj = DEM))
-#' terra::values(A)[,1] <- log(terra::values(A)[,1])
-#'
-#' ## build predictor matrix from gradient, curvature and log flow accumulation 
-#' P <- GRIDobj2pm(gradient = G, curvature = C, logflow = A)
-#'
+#' DEM <- terra::unwrap(srtm_bigtujunga30m_utm11)
+#' ## gradient and logarithm of flow accumulation
+#' G <- gradient8(DEM)
+#' A <- log(flow_accumulation(FLOWobj(DEM)))
+#' ## build predictor matrix
+#' P <- grids2pm(gradient = G, logflow = A)
 #' ## normalise values
-#' P$X <- (P$X - mean(P$X)) / sd(P$X)
-#'
+#' P$X <- scale(P$X)
 #' ## do simple cluster analysis
 #' km <- kmeans(x = P$X, centers = 5)
-#'
-#' ## assign cluster values to new landform GRIDobj
+#' ## assign cluster values to a new grid and plot it
 #' landforms <- DEM
-#' terra::values(landforms)[P$ix,1] <- km$cluster
-#'
-#' ## plot classified data set
-#' plot_GRIDobj(landforms)
-#' }
-#'
+#' terra::values(landforms) <- NA
+#' terra::values(landforms)[P$ix] <- km$cluster
+#' plot(landforms)
 #' @author Michael Dietze, Wolfgang Schwanghart
-#'
-#' @export GRIDobj2pm
-GRIDobj2pm <- function(...) {
+#' @export grids2pm
+grids2pm <- function(...) {
 
   ## CHECKS OF INPUT DATA -----------------------------------------------------
 
@@ -53,12 +39,13 @@ GRIDobj2pm <- function(...) {
   L <- list(...)
 
   ## check input data sets for object type
-  for (i in 1:length(L)) {
-
-    if (inherits(L[[i]], "GRIDobj")) {
-      L[[i]] <- L[[i]]$raster
-    } else if (!inherits(L[[i]], "SpatRaster")) {
-      stop(paste0(names(L)[i], " seems to be no GRIDobj or SpatRaster!"))
+  if (length(L) == 0) {
+    stop("No grids provided!", call. = FALSE)
+  }
+  for (i in seq_along(L)) {
+    if (!inherits(L[[i]], "SpatRaster")) {
+      stop(paste0("Input ", i, " (", names(L)[i], ") is not a SpatRaster!"),
+           call. = FALSE)
     }
   }
 
@@ -67,7 +54,7 @@ GRIDobj2pm <- function(...) {
   L_res <- lapply(X = L, FUN = terra::res)
 
   ## test all data sets
-  for(i in 2:length(L)) {
+  for (i in seq_along(L)[-1]) {
     ## test matching extent
     if(L_ext[[1]] != L_ext[[i]]) {
       stop(paste("Extents of", names(L)[1], "and",
@@ -93,7 +80,7 @@ GRIDobj2pm <- function(...) {
   I <- apply(X = X, MARGIN = 1, FUN = function(x) {!any(is.na(x))})
 
   ## remove NA-cases
-  X <- X[I, ]
+  X <- X[I, , drop = FALSE]
 
   ## collect indices
   ix <- ix[I]

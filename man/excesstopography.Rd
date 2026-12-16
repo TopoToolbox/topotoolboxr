@@ -7,13 +7,13 @@
 excesstopography(dem, threshold_slope)
 }
 \arguments{
-\item{dem}{GRIDobj; Digital elevation model}
+\item{dem}{SpatRaster; Digital elevation model}
 
-\item{threshold_slope}{float | GRIDobj; The threshold
-slope. Spatially variable slopes can be provided as a GRIDobj.}
+\item{threshold_slope}{float | SpatRaster; The threshold
+slope. Spatially variable slopes can be provided as a SpatRaster.}
 }
 \value{
-GRIDobj; The reconstructed topography. The excess
+SpatRaster; The reconstructed topography. The excess
     topography is the difference between the original DEM and the
     reconstructed one.
 }
@@ -40,14 +40,14 @@ the DEM are accepted.
 \dontrun{
 
 data(srtm_bigtujunga30m_utm11)
-DEM <- GRIDobj(srtm_bigtujunga30m_utm11)
+DEM <- terra::unwrap(srtm_bigtujunga30m_utm11)
 DEMext <- excesstopography(DEM, tan(20*pi/180))
 
 data(srtm_bigtujunga30m_utm11)
-DEM <- GRIDobj(srtm_bigtujunga30m_utm11)
+DEM <- terra::unwrap(srtm_bigtujunga30m_utm11)
 R <- randomize(DEM,0,.5)
 E <- excesstopography(DEM,R)
-plot(hillshade(E),col = "Grays")
+plot(hillshade(E), col = grey.colors(256))
 
 }
 

@@ -1,60 +1,31 @@
-#' Perform logical AND operation with two GRIDobj data sets
+#' Perform logical AND operation with two or more grids
 #'
-#' The function performs a logical AND operation with all values of the two
-#' input data sets, which must be GRIDobj objects.
+#' The function performs a logical AND operation with all values of the input
+#' grids. It is a convenience for combining several conditions;
+#' \code{a & b} works as well for two grids.
 #'
-#' @param ... \code{GRIDobj} (or \code{SpatRaster}) data sets to be handled
-#'
-#' @return \code{GRIDobj} with logical values
-#'
-#' @note Preserves the type of the first object in case inputs have differing
-#' classes.
-#'
+#' @param ... \code{SpatRaster} grids to be combined. They must have the same
+#' geometry.
+#' @return \code{SpatRaster} with logical values
 #' @examples
-#'
 #' ## Load example data set
 #' data(srtm_bigtujunga30m_utm11)
-#' DEM <- GRIDobj(srtm_bigtujunga30m_utm11)
-#'
-#' ## Test which values of both DEMs are TRUE
+#' DEM <- terra::unwrap(srtm_bigtujunga30m_utm11)
+#' ## Test which values of both conditions are TRUE
 #' DEM_and <- and(DEM > 0, DEM - 500 > 0)
 #' plot(DEM_and)
-#'
 #' ## Perform operation on three data sets
 #' DEM_and <- and(DEM > 0, DEM - 500 > 0, DEM - 1000 > 0)
 #' plot(DEM_and)
-#'
 #' @author Michael Dietze, Wolfgang Schwanghart
-#'
 #' @export
 and <- function(...) {
-  ## CHECKS OF INPUT DATA -----------------------------------------------------
   dots <- list(...)
   if (length(dots) < 2) {
-    stop("Less than two objects present!")
+    stop("Less than two objects present!", call. = FALSE)
   }
-
-  # Single vectorized check instead of lapply
-  invalid <- !vapply(dots, function(x) {
-    inherits(x, "GRIDobj") || inherits(x, "SpatRaster")
-  }, TRUE)
-  if (any(invalid)) {
-    stop("At least one object seems to be no GRIDobj or SpatRaster!")
+  if (!all(vapply(dots, inherits, logical(1), "SpatRaster"))) {
+    stop("At least one object is not a SpatRaster!", call. = FALSE)
   }
-
-  ## ANALYSIS PART ------------------------------------------------------------
-  # Extract rasters vectorized (no loop needed)
-  rasters <- lapply(dots, \(x) if (inherits(x, "GRIDobj")) x$raster else x)
-  result <- rasters[[1]]
-  for (i in 2:length(rasters)) {
-    result <- result & rasters[[i]]
-  }
-
-  # Preserve class of first input
-  x <- dots[[1]]
-  if (inherits(x, "GRIDobj")) {
-    x$raster <- result
-    return(x)
-  }
-  result
+  Reduce(`&`, dots)
 }

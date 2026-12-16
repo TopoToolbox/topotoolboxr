@@ -3,19 +3,19 @@
 #' Compute the cost array used in the gradient-weighted distance
 #' transform (GWDT) algorithm.
 #'
-#' @param flats GRIDobj | SpatRaster
+#' @param flats SpatRaster
 #'
 #' Flat pixels as returned by identifyflats()
 #'
-#' @param original_dem GRIDobj | SpatRaster
+#' @param original_dem SpatRaster
 #'
 #' Raw digital elevation model
 #'
-#' @param filled_dem GRIDobj | SpatRaster
+#' @param filled_dem SpatRaster
 #'
 #' Processed digital elevation model
 #'
-#' @return GRIDobj | SpatRaster
+#' @return SpatRaster
 #'
 #' Costs corresponding to each grid cell in the DEM
 #'
@@ -24,16 +24,9 @@
 gwdt_computecosts <- function(flats, original_dem, filled_dem) {
 
   # Input validation
-  flats <- processgrid(flats)
-  provided_go_fl <- flats$provided_go
-  flats <- flats$r
-  original_dem <- processgrid(original_dem)
-  provided_go_or <- original_dem$provided_go
-  original_dem <- original_dem$r
-  filled_dem <- processgrid(filled_dem)
-  provided_go_fi <- filled_dem$provided_go
-  filled_dem <- filled_dem$r
-  provided_go <- any(provided_go_fl, provided_go_or, provided_go_fi)
+  flats <- check_grid(flats, "flats")
+  original_dem <- check_grid(original_dem, "original_dem")
+  filled_dem <- check_grid(filled_dem, "filled_dem")
 
   if (!validatealignment(flats, original_dem, filled_dem)) {
     stop("All inputs must have the same dimensions.")
@@ -59,8 +52,5 @@ gwdt_computecosts <- function(flats, original_dem, filled_dem) {
   # Write results into SpatRaster
   costs <- flats
   terra::values(costs) <- results$costsR
-  if (provided_go) {
-    costs <- GRIDobj(costs)
-  }
   costs
 }

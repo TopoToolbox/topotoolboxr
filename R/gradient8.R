@@ -4,7 +4,7 @@
 #' algorithm. The algorithm returns the maximum downward gradient and has 
 #' positive values only. 
 #'
-#' @param dem GRIDobj | SpatRaster
+#' @param dem SpatRaster
 #'
 #' Digital elevation model
 #'
@@ -30,7 +30,7 @@
 #' @examples
 #'
 #' data(srtm_bigtujunga30m_utm11)
-#' DEM <- GRIDobj(srtm_bigtujunga30m_utm11)
+#' DEM <- terra::unwrap(srtm_bigtujunga30m_utm11)
 #' G <- gradient8(DEM)
 #' plot(G, range = c(0, 1))
 #'
@@ -38,9 +38,7 @@
 
 gradient8 <- function(dem, unit = "tangent", use_mp = 0) {
   # Input validation and value extraction
-  dem <- processgrid(dem)
-  provided_go <- dem$provided_go
-  dem <- dem$r
+  dem <- check_grid(dem, "dem")
 
   # Extract input data
   d <- get_grid_data(dem)
@@ -72,8 +70,5 @@ gradient8 <- function(dem, unit = "tangent", use_mp = 0) {
   # Return results as provided class
   g <- dem
   terra::values(g) <- result
-  if (provided_go) {
-    g <- GRIDobj(g)
-  }
   g
 }

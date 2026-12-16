@@ -7,7 +7,7 @@
 flow_routing_d8_carve(dem, bc = NULL, hybrid = TRUE)
 }
 \arguments{
-\item{dem}{GRIDobj | SpatRaster
+\item{dem}{SpatRaster
 
 Digital elevation model}
 
@@ -26,7 +26,7 @@ allocated for a queue.}
 \value{
 list
 
-A list containing two GRIDobj or SpatRaster representing the source cells for
+A list containing two SpatRaster representing the source cells for
 flow routing (source) and the flow direction for each grid cell (direction).
 }
 \description{

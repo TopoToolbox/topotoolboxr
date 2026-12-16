@@ -31,7 +31,7 @@ A node attribute list with the requested distances.
 }
 \examples{
 data(srtm_bigtujunga30m_utm11)
-DEM <- GRIDobj(srtm_bigtujunga30m_utm11)
+DEM <- terra::unwrap(srtm_bigtujunga30m_utm11)
 S <- STREAMobj(FLOWobj(DEM), threshold = 1000)
 d <- stream_distance(S)
 

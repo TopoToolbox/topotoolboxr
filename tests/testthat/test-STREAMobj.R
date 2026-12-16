@@ -67,7 +67,6 @@ test_that("ezgetnal extracts node values from grids in the right orientation", {
   r <- s$raster
   terra::values(r) <- c(t(m))
   expect_equal(ezgetnal(s, r), c(2, 4, 9, 15, 21))
-  expect_equal(ezgetnal(s, GRIDobj(r)), c(2, 4, 9, 15, 21))
   expect_equal(ezgetnal(s, 3), rep(3, 5))
   expect_equal(ezgetnal(s, 1:5), 1:5)
   expect_error(ezgetnal(s, 1:4), "one value per node")
@@ -133,11 +132,12 @@ test_that("segments and grids of a hand-made network are correct", {
   xy <- STREAMobj2XY(s, list(1:5, 5:1))
   expect_equal(unname(xy[[1]]), cbind(c(1, 3, 4, 5), c(5, 3, 2, 1)))
 
-  mask <- GRIDobj2mat(STREAMobj2GRIDobj(s))$Z
+  mask <- terra::as.matrix(STREAMobj2SpatRaster(s), wide = TRUE)
   expect_equal(dim(mask), c(5, 6))
   expect_equal(which(t(mask) == 1), c(2, 4, 9, 15, 21)) # row-major
   expect_equal(sum(mask), 5)
-  vals <- GRIDobj2mat(STREAMobj2GRIDobj(s, c(10, 20, 30, 40, 50)))$Z
+  vals <- terra::as.matrix(STREAMobj2SpatRaster(s, c(10, 20, 30, 40, 50)),
+                         wide = TRUE)
   expect_equal(vals[4, 3], 50)
   expect_equal(vals[1, 2], 10)
   expect_equal(sum(!is.na(vals)), 5)
@@ -155,7 +155,7 @@ test_that("an empty stream network is handled", {
 
 # Cross-validated against pytopotoolbox on the Big Tujunga DEM
 data(srtm_bigtujunga30m_utm11)
-DEM <- GRIDobj(srtm_bigtujunga30m_utm11)
+DEM <- terra::unwrap(srtm_bigtujunga30m_utm11)
 FD <- FLOWobj(DEM)
 ACC <- flow_accumulation(FD)
 S <- STREAMobj(FD, threshold = 1000)
@@ -198,7 +198,7 @@ test_that("STREAMobj can be built from several inputs", {
   heads <- which(streampoi(S, "channelheads"))[1:20]
   idx <- node_indices(S)[heads, ] + 1
   by_heads <- STREAMobj(FD, channelheads = idx)
-  mask <- matrix(0, terra::nrow(DEM$raster), terra::ncol(DEM$raster))
+  mask <- matrix(0, terra::nrow(DEM), terra::ncol(DEM))
   mask[idx] <- 1
   expect_equal(STREAMobj(FD, channelheads = mask)$stream, by_heads$stream)
   expect_true(all(by_heads$stream %in% S$stream))

@@ -2,7 +2,7 @@
 #'
 #'@description Fill sinks (depressions) in the digital elevation model (DEM)
 #'
-#' @param dem GRIDobj | SpatRaster
+#' @param dem SpatRaster
 #'
 #' Digital elevation model
 #'
@@ -18,14 +18,14 @@
 #' True. Hybrid reconstruction is faster but requires additional memory be
 #' allocated for a queue.
 #'
-#' @return GRIDobj | SpatRaster
+#' @return SpatRaster
 #'
 #' Filled digital elevation model
 #'
 #' @examples
 #'
 #' data(srtm_bigtujunga30m_utm11)
-#' DEM <- GRIDobj(srtm_bigtujunga30m_utm11)
+#' DEM <- terra::unwrap(srtm_bigtujunga30m_utm11)
 #' DEM <- fillsinks(DEM)
 #'
 #' @export
@@ -34,9 +34,7 @@ fillsinks <- function(dem,
                       bc = NULL,
                       hybrid = TRUE) {
   # Input validation
-  dem <- processgrid(dem)
-  provided_go <- dem$provided_go
-  dem <- dem$r
+  dem <- check_grid(dem, "dem")
 
   # Extract DEM data for further checks
   d <- get_grid_data(dem)
@@ -91,10 +89,7 @@ fillsinks <- function(dem,
   # Reintroducing missing data
   result[nans] <- NaN
 
-  # Overwrite DEM with filled values and optionally transform to GRIDobj
+  # Overwrite DEM with filled values
   terra::values(dem) <- result
-  if (provided_go) {
-    dem <- GRIDobj(dem)
-  }
   dem
 }

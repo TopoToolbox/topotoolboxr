@@ -88,7 +88,7 @@ node_to_node_distance <- function(s) {
 #'
 #' @examples
 #' data(srtm_bigtujunga30m_utm11)
-#' DEM <- GRIDobj(srtm_bigtujunga30m_utm11)
+#' DEM <- terra::unwrap(srtm_bigtujunga30m_utm11)
 #' S <- STREAMobj(FLOWobj(DEM), threshold = 1000)
 #' d <- stream_distance(S)
 #'
@@ -159,7 +159,7 @@ streampoi <- function(s, type) {
 #'
 #' @param s STREAMobj
 #'
-#' @param nal GRIDobj, matrix or vector
+#' @param nal SpatRaster, matrix or vector
 #'
 #' Logical (or numeric, where positive values are kept) node attribute list.
 #'
@@ -195,7 +195,7 @@ clean <- function(s) {
 #'
 #' @param s STREAMobj
 #'
-#' @param nodes GRIDobj, matrix or vector
+#' @param nodes SpatRaster, matrix or vector
 #'
 #' Logical node attribute list that is true for the nodes of interest.
 #'
@@ -214,7 +214,7 @@ upstreamto <- function(s, nodes) {
 #'
 #' @param s STREAMobj
 #'
-#' @param nodes GRIDobj, matrix or vector
+#' @param nodes SpatRaster, matrix or vector
 #'
 #' Logical node attribute list that is true for the nodes of interest.
 #'
@@ -287,7 +287,7 @@ klargestconncomps <- function(s, k = 1) {
 #' A node attribute list that decides which tributary is followed at each
 #' confluence. Defaults to the maximum distance from a channel head.
 #'
-#' @param flow_accumulation GRIDobj, optional
+#' @param flow_accumulation SpatRaster, optional
 #'
 #' If supplied (and \code{downstream_distance} is not), the tributary with the
 #' largest upslope area is followed instead.
@@ -369,7 +369,7 @@ streamorder <- function(s, method = "strahler") {
 #'
 #' The FLOWobj from which \code{s} was derived.
 #'
-#' @param dem GRIDobj, optional
+#' @param dem SpatRaster, optional
 #'
 #' If supplied, pixels that are adjacent to missing values (\code{NA}) in \code{dem} are
 #' treated like boundary pixels.

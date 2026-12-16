@@ -9,7 +9,7 @@ imposemin(s, dem, minimum_slope = 0)
 \arguments{
 \item{s}{STREAMobj}
 
-\item{dem}{GRIDobj, matrix or vector
+\item{dem}{SpatRaster, matrix or vector
 
 The elevations, as a grid or as a node attribute list.}
 

@@ -9,9 +9,9 @@
 \arguments{
 \item{ttobj}{STREAMobj}
 
-\item{k}{GRIDobj, SpatRaster, matrix, vector or scalar
+\item{k}{SpatRaster, matrix, vector or scalar
 
-The object from which node values are extracted. If \code{k} is a GRIDobj,
+The object from which node values are extracted. If \code{k} is a SpatRaster,
 SpatRaster or matrix aligned with the underlying grid, the values at the
 nodes are extracted. If \code{k} is a vector with one value per node, it is
 returned unchanged. If \code{k} is a scalar, a vector with the right length
