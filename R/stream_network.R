@@ -287,7 +287,7 @@ klargestconncomps <- function(s, k = 1) {
 #' A node attribute list that decides which tributary is followed at each
 #' confluence. Defaults to the maximum distance from a channel head.
 #'
-#' @param flow_accumulation SpatRaster, optional
+#' @param flowacc SpatRaster, optional
 #'
 #' If supplied (and \code{downstream_distance} is not), the tributary with the
 #' largest upslope area is followed instead.
@@ -295,12 +295,12 @@ klargestconncomps <- function(s, k = 1) {
 #' @return STREAMobj
 #'
 #' @export
-trunk <- function(s, downstream_distance = NULL, flow_accumulation = NULL) {
+trunk <- function(s, downstream_distance = NULL, flowacc = NULL) {
   nn <- length(s$stream)
   if (!is.null(downstream_distance)) {
     dd <- ezgetnal(s, downstream_distance)
-  } else if (!is.null(flow_accumulation)) {
-    dd <- ezgetnal(s, flow_accumulation)
+  } else if (!is.null(flowacc)) {
+    dd <- ezgetnal(s, flowacc)
   } else {
     dd <- stream_distance(s, "max_from_ch")
   }
@@ -403,14 +403,6 @@ removeedgeeffects <- function(s, fd, dem = NULL) {
     mask <- mask | dil
   }
   # Propagate the mask downstream along the flow network
-  influenced <- as.logical(.C(
-    "wrap_traverse_down_u32_or_and",
-    outputR = as.integer(c(t(mask))),
-    inputR = rep(1L, length(fd$source)),
-    sourceR = as.integer(fd$source),
-    targetR = as.integer(fd$target),
-    node_countR = as.integer(nr * nc),
-    edge_countR = as.integer(length(fd$source))
-  )$outputR)
+  influenced <- .fd_propagate(fd, c(t(mask)), "down") > 0
   upstreamto(s, !influenced[s$stream + 1L])
 }

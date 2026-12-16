@@ -26,12 +26,11 @@
 #' data(srtm_bigtujunga30m_utm11)
 #' DEM <- terra::unwrap(srtm_bigtujunga30m_utm11)
 #' FD <- FLOWobj(DEM)
-#' FA <- flow_accumulation(FD)
+#' FA <- flowacc(FD)
 #'
 #' @export
 
-flow_accumulation <- function(fd,
-                              weights = 1.0) {
+flowacc <- function(fd, weights = 1.0) {
   # Input checks
   if (!inherits(fd, "FLOWobj")) {
     stop("fd must be a FLOWobj.")

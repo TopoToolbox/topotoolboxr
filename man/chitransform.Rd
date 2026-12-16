@@ -39,7 +39,7 @@ time of a signal that travels upstream from the outlet (assuming n = 1).}
 
 If \code{TRUE} (default), \code{upstream_area} is multiplied by the squared cell
 size, which is required if it is given in pixels, like the output of
-\code{\link{flow_accumulation}}. Set to \code{FALSE} if it is already in map units.}
+\code{\link{flowacc}}. Set to \code{FALSE} if it is already in map units.}
 }
 \value{
 numeric vector
@@ -56,7 +56,7 @@ data(srtm_bigtujunga30m_utm11)
 DEM <- terra::unwrap(srtm_bigtujunga30m_utm11)
 FD <- FLOWobj(DEM)
 S <- STREAMobj(FD, threshold = 1000)
-chi <- chitransform(S, flow_accumulation(FD))
+chi <- chitransform(S, flowacc(FD))
 plotdz(S, DEM, distance = chi)
 
 }

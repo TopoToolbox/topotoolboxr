@@ -28,7 +28,7 @@ data(srtm_bigtujunga30m_utm11)
 DEM <- terra::unwrap(srtm_bigtujunga30m_utm11)
 ## gradient and logarithm of flow accumulation
 G <- gradient8(DEM)
-A <- log(flow_accumulation(FLOWobj(DEM)))
+A <- log(flowacc(FLOWobj(DEM)))
 ## build predictor matrix
 P <- grids2pm(gradient = G, logflow = A)
 ## normalise values

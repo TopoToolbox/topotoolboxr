@@ -124,7 +124,7 @@ STREAMobj <- function(fd,
       threshold <- floor(avg^2 * 0.01)
     }
     thr <- ezgetnal(fd, threshold) / cell_area
-    acc <- get_grid_data(flow_accumulation(fd))$z
+    acc <- get_grid_data(flowacc(fd))$z
     w <- !is.na(acc) & acc >= thr
   }
 

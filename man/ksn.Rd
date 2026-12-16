@@ -15,7 +15,7 @@ The elevations, as a grid or as a node attribute list.}
 
 \item{a}{SpatRaster, matrix or vector
 
-Upslope area in pixels, for example from \code{\link{flow_accumulation}}.}
+Upslope area in pixels, for example from \code{\link{flowacc}}.}
 
 \item{impose}{logical, optional
 

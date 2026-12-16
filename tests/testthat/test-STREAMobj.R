@@ -157,7 +157,7 @@ test_that("an empty stream network is handled", {
 data(srtm_bigtujunga30m_utm11)
 DEM <- terra::unwrap(srtm_bigtujunga30m_utm11)
 FD <- FLOWobj(DEM)
-ACC <- flow_accumulation(FD)
+ACC <- flowacc(FD)
 S <- STREAMobj(FD, threshold = 1000)
 
 test_that("STREAMobj reproduces pytopotoolbox on a real DEM", {

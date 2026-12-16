@@ -85,7 +85,7 @@ plot(hillshade(DEM), legend = FALSE, col = grey.colors(64))
 plotc(S, DEM, add = TRUE, col = "Spectral", legend_label = "z (m)")
 
 # Normalized steepness index, with a fixed color range
-k <- ksn(S, DEM, flow_accumulation(FD), impose = TRUE)
+k <- ksn(S, DEM, flowacc(FD), impose = TRUE)
 plotc(S, k, zlim = c(0, 200), lwd = 2, legend_label = "ksn")
 
 }

@@ -4,7 +4,7 @@
 \alias{trunk}
 \title{Reduce a stream network to its trunk streams}
 \usage{
-trunk(s, downstream_distance = NULL, flow_accumulation = NULL)
+trunk(s, downstream_distance = NULL, flowacc = NULL)
 }
 \arguments{
 \item{s}{STREAMobj}
@@ -14,7 +14,7 @@ trunk(s, downstream_distance = NULL, flow_accumulation = NULL)
 A node attribute list that decides which tributary is followed at each
 confluence. Defaults to the maximum distance from a channel head.}
 
-\item{flow_accumulation}{SpatRaster, optional
+\item{flowacc}{SpatRaster, optional
 
 If supplied (and \code{downstream_distance} is not), the tributary with the
 largest upslope area is followed instead.}

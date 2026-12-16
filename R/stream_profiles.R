@@ -67,7 +67,7 @@ stream_gradient <- function(s, dem, impose = FALSE) {
 #'
 #' @param a SpatRaster, matrix or vector
 #'
-#' Upslope area in pixels, for example from \code{\link{flow_accumulation}}.
+#' Upslope area in pixels, for example from \code{\link{flowacc}}.
 #'
 #' @param impose logical, optional
 #'
@@ -121,7 +121,7 @@ ksn <- function(s, dem, a, impose = FALSE, theta = 0.45) {
 #'
 #' If \code{TRUE} (default), \code{upstream_area} is multiplied by the squared cell
 #' size, which is required if it is given in pixels, like the output of
-#' \code{\link{flow_accumulation}}. Set to \code{FALSE} if it is already in map units.
+#' \code{\link{flowacc}}. Set to \code{FALSE} if it is already in map units.
 #'
 #' @return numeric vector
 #'
@@ -136,7 +136,7 @@ ksn <- function(s, dem, a, impose = FALSE, theta = 0.45) {
 #' DEM <- terra::unwrap(srtm_bigtujunga30m_utm11)
 #' FD <- FLOWobj(DEM)
 #' S <- STREAMobj(FD, threshold = 1000)
-#' chi <- chitransform(S, flow_accumulation(FD))
+#' chi <- chitransform(S, flowacc(FD))
 #' plotdz(S, DEM, distance = chi)
 #'
 #' @export

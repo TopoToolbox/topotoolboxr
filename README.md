@@ -19,7 +19,7 @@ data(srtm_bigtujunga30m_utm11)
 
 DEM <- terra::unwrap(srtm_bigtujunga30m_utm11) # a terra SpatRaster
 FD  <- FLOWobj(DEM)                    # flow directions
-A   <- flow_accumulation(FD)           # upslope area (pixels)
+A   <- flowacc(FD)           # upslope area (pixels)
 S   <- STREAMobj(FD, threshold = 1000) # stream network
 
 plot(DEM)
