@@ -146,7 +146,7 @@ STREAMobj2SpatVector <- function(s, seglength = NULL, attributes = NULL,
   attrs <- .stream_attributes(s, attributes)
 
   m <- length(s$source)
-  nn <- length(s$stream)
+  nn <- length(s$IXgrid)
   crs_s <- terra::crs(s$raster)
   if (m == 0) {
     return(terra::vect(matrix(numeric(0), 0, 5,
@@ -336,7 +336,7 @@ STREAMobj2SpatVector <- function(s, seglength = NULL, attributes = NULL,
 # Channel heads and outlets are removed, because they would lead to empty
 # features.
 .stream_split_nodes <- function(s, ixsplit, deg) {
-  split <- logical(length(s$stream))
+  split <- logical(length(s$IXgrid))
   if (is.null(ixsplit)) {
     return(split)
   }
@@ -344,7 +344,7 @@ STREAMobj2SpatVector <- function(s, seglength = NULL, attributes = NULL,
     v <- ezgetnal(s, ixsplit)
     split <- !is.na(v) & v != 0
   } else if (is.numeric(ixsplit) && !anyNA(ixsplit)) {
-    split <- (s$stream + 1L) %in% ixsplit
+    split <- s$IXgrid %in% ixsplit
   } else {
     stop("'ixsplit' must be cell numbers or a grid.", call. = FALSE)
   }

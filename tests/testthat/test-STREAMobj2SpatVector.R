@@ -3,7 +3,7 @@
 straight_stream <- function(n = 61, cs = 10) {
   r <- terra::rast(nrows = 3, ncols = n, xmin = 0, xmax = n * cs, ymin = 0,
                    ymax = 3 * cs, crs = "EPSG:25833")
-  s <- list(stream = as.integer(n + seq_len(n) - 1L),
+  s <- list(IXgrid = as.integer(n + seq_len(n)),
             source = seq_len(n - 1L) - 1L,
             target = seq_len(n - 1L),
             raster = r,
@@ -182,7 +182,7 @@ test_that("the result can be projected and empty networks are handled", {
 # the edges from the outlets to the channel heads.
 matlab_default <- function(s, ord) {
   m <- length(s$source)
-  chn <- integer(length(s$stream))
+  chn <- integer(length(s$IXgrid))
   chc <- 1L
   nodes <- list()
   sorder <- numeric(0)
@@ -258,8 +258,8 @@ test_that("the features partition the network on a real DEM", {
   m <- length(S$source)
   total <- sum(node_to_node_distance(S))
   heads <- sum(streampoi(S, "channelheads"))
-  deg_in <- table(factor(S$target, levels = seq_along(S$stream) - 1L))
-  has_edge <- (seq_along(S$stream) - 1L) %in% S$source
+  deg_in <- table(factor(S$target, levels = seq_along(S$IXgrid) - 1L))
+  has_edge <- (seq_along(S$IXgrid) - 1L) %in% S$source
   confluences_with_edge <- sum(deg_in > 1 & has_edge)
 
   # Default mode
@@ -287,7 +287,7 @@ test_that("the features partition the network on a real DEM", {
   expect_true(mean(v$length) > 600 && mean(v$length) < 1200)
 
   # Attributes: every node with an outgoing edge is aggregated exactly once
-  z <- terra::values(DEM, mat = FALSE)[S$stream + 1L]
+  z <- terra::values(DEM, mat = FALSE)[S$IXgrid]
   v <- STREAMobj2SpatVector(
     S, seglength = 1000,
     attributes = list(z = list(z, sum), n = list(z, length),
@@ -298,11 +298,11 @@ test_that("the features partition the network on a real DEM", {
 
   # Splitting at the outlets of the ... confluences adds no features, at
   # other nodes it does
-  at_confluence <- S$stream[deg_in > 1] + 1L
+  at_confluence <- S$IXgrid[deg_in > 1]
   expect_equal(nrow(STREAMobj2SpatVector(S, seglength = 1e9,
                                          ixsplit = at_confluence)),
                nrow(links))
-  mid <- S$stream[unique(S$source + 1L)][c(100, 2000)] + 1L
+  mid <- S$IXgrid[unique(S$source + 1L)][c(100, 2000)]
   expect_gte(nrow(STREAMobj2SpatVector(S, seglength = 1e9, ixsplit = mid)),
              nrow(links) + 1)
 })

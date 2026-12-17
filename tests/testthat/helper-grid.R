@@ -16,11 +16,12 @@ mat2rast <- function(z, cellsize = 1, crs = "EPSG:25833") {
 #   row 2   . . D . .     D = (2,2)
 #   row 3   . . E . .     E = (3,2)  outlet
 #
-# Nodes are numbered A, B, C, D, E (0-based indices 0 to 4).
+# Nodes are numbered A, B, C, D, E. Their cell numbers (IXgrid) are 2, 4, 9, 15
+# and 21.
 make_y_network <- function() {
   r <- terra::rast(nrows = 5, ncols = 6, xmin = 0, xmax = 60, ymin = 0,
                    ymax = 50, crs = "EPSG:25833")
-  s <- list(stream = c(1L, 3L, 8L, 14L, 20L),
+  s <- list(IXgrid = c(2L, 4L, 9L, 15L, 21L),
             source = c(0L, 1L, 2L, 3L),
             target = c(2L, 2L, 3L, 4L),
             raster = r,

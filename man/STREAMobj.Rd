@@ -48,7 +48,11 @@ STREAMobj
 
 A list with the components
 \describe{
-  \item{\code{stream}}{0-based linear (row-major) pixel index of each node.}
+  \item{\code{IXgrid}}{Cell number of each node in the grid from which the
+  network was derived. Like the cell numbers of terra, they are 1-based and
+  count along the rows, starting in the upper left corner, so that they can
+  be used with \code{terra::xyFromCell()} and \code{terra::cellFromXY()}.
+  The nodes are sorted by cell number.}
   \item{\code{source}, \code{target}}{0-based node indices of the upstream and
   downstream end of each edge. Edges are topologically sorted from upstream
   to downstream.}
@@ -67,9 +71,11 @@ heads.
 }
 \details{
 Node attribute lists (NALs) are numeric vectors with one value per node.
-Edge attribute lists have one value per edge. Like in FLOWobj, the stored
-indices are 0-based, whereas all other functions that take or return
-ordinary R vectors, matrices or grids use R's usual 1-based indexing.
+Edge attribute lists have one value per edge. The edge list (\code{source}
+and \code{target}) is 0-based like in FLOWobj, because it is passed to
+libtopotoolbox. All cell numbers, such as \code{IXgrid}, and all other
+functions that take or return ordinary R vectors, matrices or grids use R's
+usual 1-based indexing.
 
 If \code{stream_pixels} or \code{channelheads} are supplied, isolated pixels without
 any connection to another stream pixel are kept as nodes. Use \code{\link{clean}} to

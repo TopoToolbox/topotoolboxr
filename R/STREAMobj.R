@@ -42,7 +42,11 @@
 #'
 #' A list with the components
 #' \describe{
-#'   \item{\code{stream}}{0-based linear (row-major) pixel index of each node.}
+#'   \item{\code{IXgrid}}{Cell number of each node in the grid from which the
+#'   network was derived. Like the cell numbers of terra, they are 1-based and
+#'   count along the rows, starting in the upper left corner, so that they can
+#'   be used with \code{terra::xyFromCell()} and \code{terra::cellFromXY()}.
+#'   The nodes are sorted by cell number.}
 #'   \item{\code{source}, \code{target}}{0-based node indices of the upstream and
 #'   downstream end of each edge. Edges are topologically sorted from upstream
 #'   to downstream.}
@@ -53,9 +57,11 @@
 #'
 #' @details
 #' Node attribute lists (NALs) are numeric vectors with one value per node.
-#' Edge attribute lists have one value per edge. Like in FLOWobj, the stored
-#' indices are 0-based, whereas all other functions that take or return
-#' ordinary R vectors, matrices or grids use R's usual 1-based indexing.
+#' Edge attribute lists have one value per edge. The edge list (\code{source}
+#' and \code{target}) is 0-based like in FLOWobj, because it is passed to
+#' libtopotoolbox. All cell numbers, such as \code{IXgrid}, and all other
+#' functions that take or return ordinary R vectors, matrices or grids use R's
+#' usual 1-based indexing.
 #'
 #' If \code{stream_pixels} or \code{channelheads} are supplied, isolated pixels without
 #' any connection to another stream pixel are kept as nodes. Use \code{\link{clean}} to
@@ -132,7 +138,7 @@ STREAMobj <- function(fd,
   ix <- cumsum(w) - 1L
   keep <- w[fd$source + 1L] & w[fd$target + 1L]
 
-  s <- list(stream = as.integer(which(w) - 1L),
+  s <- list(IXgrid = as.integer(which(w)),
             source = as.integer(ix[fd$source[keep] + 1L]),
             target = as.integer(ix[fd$target[keep] + 1L]),
             raster = fd$raster,
@@ -169,7 +175,7 @@ STREAMobj <- function(fd,
 print.STREAMobj <- function(x, ...) {
   poi <- function(type) sum(streampoi(x, type))
   cat("STREAMobj\n")
-  cat("  Nodes:         ", length(x$stream), "\n", sep = "")
+  cat("  Nodes:         ", length(x$IXgrid), "\n", sep = "")
   cat("  Edges:         ", length(x$source), "\n", sep = "")
   cat("  Channel heads: ", poi("channelheads"), "\n", sep = "")
   cat("  Outlets:       ", poi("outlets"), "\n", sep = "")
@@ -197,9 +203,9 @@ dim_cr.STREAMobj <- function(x) {
 }
 
 # 1-based row and column of nodes
-.stream_rowcol <- function(s, idx = s$stream) {
+.stream_rowcol <- function(s, cells = s$IXgrid) {
   nc <- terra::ncol(s$raster)
-  list(row = idx %/% nc + 1L, col = idx %% nc + 1L)
+  list(row = (cells - 1L) %/% nc + 1L, col = (cells - 1L) %% nc + 1L)
 }
 
 #' Unravel indices
@@ -239,7 +245,7 @@ unravel_index.STREAMobj <- function(ttobj, idxs) {
 #'
 #' @export
 source_indices.STREAMobj <- function(ttobj) {
-  unravel_index(ttobj, ttobj$stream[ttobj$source + 1L])
+  unravel_index(ttobj, ttobj$IXgrid[ttobj$source + 1L] - 1L)
 }
 
 #' Unravel target indices
@@ -256,7 +262,7 @@ source_indices.STREAMobj <- function(ttobj) {
 #'
 #' @export
 target_indices.STREAMobj <- function(ttobj) {
-  unravel_index(ttobj, ttobj$stream[ttobj$target + 1L])
+  unravel_index(ttobj, ttobj$IXgrid[ttobj$target + 1L] - 1L)
 }
 
 #' Node indices
@@ -277,7 +283,7 @@ node_indices <- function(ttobj) {
   if (!inherits(ttobj, "STREAMobj")) {
     stop("'ttobj' must be a STREAMobj.", call. = FALSE)
   }
-  unravel_index(ttobj, ttobj$stream)
+  unravel_index(ttobj, ttobj$IXgrid - 1L)
 }
 
 #' STREAMobj node attribute list
@@ -300,19 +306,19 @@ node_indices <- function(ttobj) {
 #'
 #' @export
 ezgetnal.STREAMobj <- function(ttobj, k) {
-  nn <- length(ttobj$stream)
+  nn <- length(ttobj$IXgrid)
   if (inherits(k, "SpatRaster")) {
     if (!validatealignment(ttobj$raster, k)) {
       stop("Grid 'k' is not aligned with the STREAMobj.", call. = FALSE)
     }
     z <- get_grid_data(k)$z
-    return(z[ttobj$stream + 1L])
+    return(z[ttobj$IXgrid])
   }
   if (is.matrix(k)) {
     if (!identical(dim(k), as.integer(rev(dim_cr(ttobj))))) {
       stop("Matrix 'k' does not match the grid dimensions.", call. = FALSE)
     }
-    return(c(t(k))[ttobj$stream + 1L])
+    return(c(t(k))[ttobj$IXgrid])
   }
   if (length(k) == 1) {
     return(rep(k, nn))
@@ -374,11 +380,11 @@ STREAMobj2SpatRaster <- function(s, nal = NULL) {
   ncells <- prod(dim_cr(s))
   if (is.null(nal)) {
     z <- numeric(ncells)
-    nodes <- unique(c(s$stream[s$source + 1L], s$stream[s$target + 1L]))
-    z[nodes + 1L] <- 1
+    nodes <- unique(c(s$IXgrid[s$source + 1L], s$IXgrid[s$target + 1L]))
+    z[nodes] <- 1
   } else {
     z <- rep(NA_real_, ncells)
-    z[s$stream + 1L] <- ezgetnal(s, nal)
+    z[s$IXgrid] <- ezgetnal(s, nal)
   }
   r <- s$raster
   terra::values(r) <- z
@@ -415,7 +421,7 @@ STREAMobj2XY <- function(s, data = NULL) {
     xs <- ezgetnal(s, data[[1]])
     ys <- ezgetnal(s, data[[2]])
   }
-  nn <- length(s$stream)
+  nn <- length(s$IXgrid)
   # Every node has at most one downstream neighbor
   downstream <- rep(-1L, nn)
   downstream[s$source + 1L] <- s$target

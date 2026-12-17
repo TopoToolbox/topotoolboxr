@@ -83,11 +83,74 @@ test_that("drainagebasins validates the outlets", {
   expect_error(drainagebasins(fd, NA_real_), "between 1 and 35")
   expect_error(drainagebasins(fd, "a"), "between 1 and 35")
   expect_error(drainagebasins(fd, matrix(1, 7, 5)), "does not match")
+  expect_error(drainagebasins(fd, xy = cbind(0.5, 4.5), outlets = 7),
+               "either 'outlets' or 'xy'")
+})
+
+test_that("outlets can be nested: the outlet that is passed first wins", {
+  fd <- plane()
   # Cell 1 is upstream of cell 7, which is in the same row
-  expect_error(drainagebasins(fd, c(7, 1)), "must not be nested")
-  expect_error(drainagebasins(fd, c(1, 7)), "must not be nested")
-  # Outlets in different rows are not nested
-  expect_no_error(drainagebasins(fd, c(1, 14)))
+  m <- terra::as.matrix(drainagebasins(fd, c(7, 1)), wide = TRUE)
+  expect_equal(m[1, ], c(2, 1, 1, 1, 1, 1, 1), ignore_attr = TRUE)
+  expect_true(all(m[-1, ] == 0))
+  # The labels follow the order of the outlets
+  m <- terra::as.matrix(drainagebasins(fd, c(1, 7)), wide = TRUE)
+  expect_equal(m[1, ], c(1, 2, 2, 2, 2, 2, 2), ignore_attr = TRUE)
+})
+
+test_that("drainagebasins takes the outlets of a STREAMobj", {
+  fd <- plane()
+  # A stream along row 3
+  mask <- matrix(FALSE, 5, 7)
+  mask[3, ] <- TRUE
+  s <- STREAMobj(fd, stream_pixels = mask)
+  expect_equal(s$IXgrid, 15:21)
+  expected <- matrix(0, 5, 7)
+  expected[3, ] <- 1
+  expect_equal(terra::as.matrix(drainagebasins(fd, s), wide = TRUE), expected,
+               ignore_attr = TRUE)
+  # All nodes have the order 1, so the same stream is found for order 1,
+  # and no stream of order 2 exists
+  expect_equal(terra::values(drainagebasins(fd, s, order = 1), mat = FALSE),
+               c(t(expected)))
+  expect_true(all(terra::values(drainagebasins(fd, s, order = 2)) == 0))
+  # A network that was derived from another grid
+  fd2 <- FLOWobj(mat2rast(matrix(rep(7:1, each = 6), 6, 7)))
+  expect_error(drainagebasins(fd2, s), "not aligned")
+})
+
+test_that("drainagebasins takes coordinates and stream orders", {
+  fd <- plane()
+  # The center of the cell in row 3 and column 4 is (3.5, 2.5)
+  xy <- cbind(3.5, 2.5)
+  ref <- drainagebasins(fd, 18)
+  expect_equal(terra::values(drainagebasins(fd, xy = xy), mat = FALSE),
+               terra::values(ref, mat = FALSE))
+  expect_equal(terra::values(drainagebasins(fd, xy = data.frame(x = 3.5,
+                                                                y = 2.5)),
+                             mat = FALSE),
+               terra::values(ref, mat = FALSE))
+  m <- terra::as.matrix(ref, wide = TRUE)
+  expect_equal(m[3, ], c(1, 1, 1, 1, 0, 0, 0), ignore_attr = TRUE)
+  expect_error(drainagebasins(fd, xy = cbind(100, 100)), "outside of the grid")
+  expect_error(drainagebasins(fd, xy = 1:3), "two columns")
+
+  # A grid of stream orders: order 1 in row 3, column 1 to 3, and order 2 in
+  # the rest of the row
+  so <- matrix(NA, 5, 7)
+  so[3, ] <- c(1, 1, 1, 2, 2, 2, 2)
+  b1 <- terra::as.matrix(drainagebasins(fd, so, order = 1), wide = TRUE)
+  # Cell (3, 3) has the order 1 and its downstream neighbor has the order 2
+  expect_equal(b1[3, ], c(1, 1, 1, 0, 0, 0, 0), ignore_attr = TRUE)
+  expect_equal(sum(b1[-3, ]), 0)
+  # The stream of order 2 ends at the edge of the grid: no outlet
+  expect_true(all(terra::values(drainagebasins(fd, so, order = 2)) == 0))
+
+  expect_error(drainagebasins(fd, 7, order = 1), "requires")
+  expect_error(drainagebasins(fd, order = 1), "requires")
+  expect_error(drainagebasins(fd, so, order = 0), "positive integer")
+  expect_error(drainagebasins(fd, so, order = 1.5), "positive integer")
+  expect_error(drainagebasins(fd, so, order = c(1, 2)), "positive integer")
 })
 
 test_that("dependencemap and influencemap follow the flow paths", {
@@ -147,6 +210,22 @@ test_that("results agree with following the flow paths on a rugged DEM", {
   sub <- terra::values(drainagebasins(fd, pick), mat = FALSE)
   expect_equal(sub, match(term, pick, nomatch = 0))
 
+  # Nested outlets: the label of the first outlet on the flow path
+  seeds <- sample(n, 25)
+  down <- rep(NA_integer_, n)
+  down[fd$source + 1L] <- fd$target + 1L
+  first_seed <- vapply(seq_len(n), function(start) {
+    u <- start
+    repeat {
+      k <- match(u, seeds)
+      if (!is.na(k)) return(k)
+      if (is.na(down[u])) return(0L)
+      u <- down[u]
+    }
+  }, integer(1))
+  expect_equal(terra::values(drainagebasins(fd, seeds), mat = FALSE),
+               first_seed)
+
   # Dependence and influence maps for random locations
   cells <- sample(n, 12)
   l <- rep(FALSE, n)
@@ -192,6 +271,31 @@ test_that("flow maps reproduce pytopotoolbox on a real DEM", {
   first10 <- terra::values(drainagebasins(FD, outlets[1:10]), mat = FALSE)
   expect_equal(sum(first10 > 0), 7631)
   expect_equal(sort(unique(first10[first10 > 0])), 1:10)
+
+  # The outlets of a stream network: the basins of its 32 outlets
+  S <- STREAMobj(FD, threshold = 1000)
+  of_s <- drainagebasins(FD, S)
+  lab <- terra::values(of_s, mat = FALSE)
+  expect_equal(max(lab), 32)
+  expect_equal(sum(lab > 0), sum(A[streampoi(S, "outlets", "ix")]))
+  expect_equal(lab, terra::values(drainagebasins(
+    FD, streampoi(S, "outlets", "ix")), mat = FALSE))
+
+  # First-order streams, checked with an independent definition of their
+  # outlets: nodes of order 1 that receive an edge from a node of order 1, but
+  # do not pass one on
+  ord <- streamorder(S)
+  of_order <- ord == 1
+  from <- S$source + 1L
+  to <- S$target + 1L
+  within <- of_order[from] & of_order[to]
+  receives <- tabulate(to[within], length(ord)) > 0
+  passes <- tabulate(from[within], length(ord)) > 0
+  seeds1 <- S$IXgrid[of_order & receives & !passes]
+  b1 <- terra::values(drainagebasins(FD, S, order = 1), mat = FALSE)
+  expect_equal(max(b1), length(seeds1))
+  expect_equal(b1[seeds1], seq_along(seeds1))
+  expect_equal(b1, terra::values(drainagebasins(FD, seeds1), mat = FALSE))
 
   seeds <- seq(1, n, by = 5003)
   l <- rep(FALSE, n)

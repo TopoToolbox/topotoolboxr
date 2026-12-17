@@ -76,30 +76,30 @@ test_that("gradient, ksn, imposemin and chitransform are correct", {
 test_that("subgraph operations work on a hand-made network", {
   s <- make_y_network()
   sub <- subgraph(s, c(TRUE, FALSE, TRUE, TRUE, TRUE))
-  expect_equal(sub$stream, c(1L, 8L, 14L, 20L))
+  expect_equal(sub$IXgrid, c(2L, 9L, 15L, 21L))
   expect_equal(sub$source, 0:2)
   expect_equal(sub$target, 1:3)
 
   up <- upstreamto(s, c(FALSE, FALSE, FALSE, TRUE, FALSE))
-  expect_equal(up$stream, c(1L, 3L, 8L, 14L))
+  expect_equal(up$IXgrid, c(2L, 4L, 9L, 15L))
   down <- downstreamto(s, c(TRUE, FALSE, FALSE, FALSE, FALSE))
-  expect_equal(down$stream, c(1L, 8L, 14L, 20L))
+  expect_equal(down$IXgrid, c(2L, 9L, 15L, 21L))
 
   # Ties between the two tributaries go to the first one
-  expect_equal(trunk(s)$stream, c(1L, 8L, 14L, 20L))
+  expect_equal(trunk(s)$IXgrid, c(2L, 9L, 15L, 21L))
   # The tributary can be chosen with a node attribute list
-  expect_equal(trunk(s, downstream_distance = c(0, 1, 0, 0, 0))$stream,
-               c(3L, 8L, 14L, 20L))
+  expect_equal(trunk(s, downstream_distance = c(0, 1, 0, 0, 0))$IXgrid,
+               c(4L, 9L, 15L, 21L))
 
   # Isolated nodes are removed by clean(), and components are ranked by size
   s2 <- s
-  s2$stream <- c(s$stream, 29L, 28L, 27L)
+  s2$IXgrid <- c(s$IXgrid, 30L, 29L, 28L)
   s2$source <- c(s$source, 5L)
   s2$target <- c(s$target, 6L)
-  expect_equal(clean(s2)$stream, c(s$stream, 29L, 28L))
+  expect_equal(clean(s2)$IXgrid, c(s$IXgrid, 30L, 29L))
   expect_equal(conncomps(s2), c(1, 1, 1, 1, 1, 2, 2, 0))
-  expect_equal(klargestconncomps(s2)$stream, s$stream)
-  expect_equal(klargestconncomps(s2, 2)$stream, c(s$stream, 29L, 28L))
+  expect_equal(klargestconncomps(s2)$IXgrid, s$IXgrid)
+  expect_equal(klargestconncomps(s2, 2)$IXgrid, c(s$IXgrid, 30L, 29L))
 })
 
 test_that("segments and grids of a hand-made network are correct", {
@@ -125,7 +125,7 @@ test_that("segments and grids of a hand-made network are correct", {
 test_that("an empty stream network is handled", {
   s <- make_y_network()
   e <- subgraph(s, rep(FALSE, 5))
-  expect_length(e$stream, 0)
+  expect_length(e$IXgrid, 0)
   expect_length(streampoi(e, "outlets"), 0)
   expect_length(stream_distance(e), 0)
   expect_length(STREAMobj2XY(e), 0)
@@ -141,7 +141,7 @@ S <- STREAMobj(FD, threshold = 1000)
 
 test_that("STREAMobj reproduces pytopotoolbox on a real DEM", {
   expect_s3_class(S, "STREAMobj")
-  expect_length(S$stream, 13691)
+  expect_length(S$IXgrid, 13691)
   expect_length(S$source, 13656)
   expect_equal(sum(streampoi(S, "channelheads")), 222)
   expect_equal(sum(streampoi(S, "outlets")), 32)
@@ -159,29 +159,29 @@ test_that("STREAMobj reproduces pytopotoolbox on a real DEM", {
 })
 
 test_that("derived networks reproduce pytopotoolbox on a real DEM", {
-  expect_length(trunk(S)$stream, 4796)
-  expect_length(klargestconncomps(S, 2)$stream, 8780)
-  expect_length(clean(S)$stream, 13688)
-  expect_length(removeedgeeffects(S, FD, DEM)$stream, 11643)
-  expect_length(STREAMobj(FD)$stream, 4478)
+  expect_length(trunk(S)$IXgrid, 4796)
+  expect_length(klargestconncomps(S, 2)$IXgrid, 8780)
+  expect_length(clean(S)$IXgrid, 13688)
+  expect_length(removeedgeeffects(S, FD, DEM)$IXgrid, 11643)
+  expect_length(STREAMobj(FD)$IXgrid, 4478)
 })
 
 test_that("STREAMobj can be built from several inputs", {
   by_pixels <- STREAMobj(FD, stream_pixels = ACC >= 1000)
-  expect_equal(by_pixels$stream, S$stream)
+  expect_equal(by_pixels$IXgrid, S$IXgrid)
   expect_warning(STREAMobj(FD, stream_pixels = ACC >= 1000, threshold = 5),
                  "ignored")
   by_area <- STREAMobj(FD, units = "m2", threshold = 1000 * 30^2)
-  expect_equal(by_area$stream, S$stream)
+  expect_equal(by_area$IXgrid, S$IXgrid)
   # Channel heads given as row and column indices (1-based) or as a grid
   heads <- which(streampoi(S, "channelheads"))[1:20]
   idx <- node_indices(S)[heads, ] + 1
   by_heads <- STREAMobj(FD, channelheads = idx)
   mask <- matrix(0, terra::nrow(DEM), terra::ncol(DEM))
   mask[idx] <- 1
-  expect_equal(STREAMobj(FD, channelheads = mask)$stream, by_heads$stream)
-  expect_true(all(by_heads$stream %in% S$stream))
-  expect_true(all(S$stream[heads] %in% by_heads$stream))
+  expect_equal(STREAMobj(FD, channelheads = mask)$IXgrid, by_heads$IXgrid)
+  expect_true(all(by_heads$IXgrid %in% S$IXgrid))
+  expect_true(all(S$IXgrid[heads] %in% by_heads$IXgrid))
   expect_error(STREAMobj(FD, units = "ha"), "Invalid units")
   expect_error(STREAMobj(FD, channelheads = 1:3), "two-column")
   expect_error(STREAMobj(DEM), "must be a FLOWobj")
@@ -196,4 +196,39 @@ test_that("STREAMobj can be printed and plotted", {
   expect_no_error(plot(S, add = TRUE, col = "red"))
   expect_no_error(plotdz(S, DEM, dunit = "km"))
   expect_error(plotdz(S, DEM, dunit = "mm"), "dunit")
+})
+
+
+test_that("IXgrid holds the cell numbers of the nodes in the grid", {
+  s <- make_y_network()
+  expect_equal(s$IXgrid, c(2L, 4L, 9L, 15L, 21L))
+  cells <- terra::cellFromRowCol(s$raster, c(1, 1, 2, 3, 4), c(2, 4, 3, 3, 3))
+  expect_equal(s$IXgrid, cells)
+  expect_equal(unname(terra::xyFromCell(s$raster, s$IXgrid)),
+               unname(node_coordinates(s)))
+  # Subsets keep the cell numbers of the remaining nodes
+  sub <- subgraph(s, c(FALSE, TRUE, TRUE, TRUE, TRUE))
+  expect_equal(sub$IXgrid, c(4L, 9L, 15L, 21L))
+  # ... and the cell numbers can be used to extract values from grids
+  r <- s$raster
+  terra::values(r) <- seq_len(terra::ncell(r))
+  expect_equal(terra::values(r, mat = FALSE)[s$IXgrid], s$IXgrid)
+  expect_equal(ezgetnal(s, r), s$IXgrid)
+})
+
+test_that("IXgrid of a real DEM are the stream cells in ascending order", {
+  data(srtm_bigtujunga30m_utm11)
+  DEM <- terra::unwrap(srtm_bigtujunga30m_utm11)
+  FD <- FLOWobj(DEM)
+  S <- STREAMobj(FD, threshold = 1000)
+  # Independent definition: all cells with an upslope area of 1000 or more
+  A <- terra::values(flowacc(FD), mat = FALSE)
+  expect_equal(S$IXgrid, which(A >= 1000))
+  expect_type(S$IXgrid, "integer")
+  expect_false(is.unsorted(S$IXgrid))
+  expect_equal(unname(terra::xyFromCell(DEM, S$IXgrid)),
+               unname(node_coordinates(S)))
+  # Both conventions agree: the zero-based indices of node_indices
+  rc <- node_indices(S)
+  expect_equal(S$IXgrid, terra::cellFromRowCol(DEM, rc[, 1] + 1, rc[, 2] + 1))
 })
