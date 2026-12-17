@@ -27,6 +27,10 @@
   `snap2stream()`, `STREAMobj2SpatVector()` (as flexible as
   `STREAMobj2mapstruct` and `STREAMobj2geotable` in MATLAB),
   `STREAMobj2SpatRaster()` and more.
+* `knickpointfinder()` finds knickpoints in river profiles by fitting
+  `lowerenv()` and relaxing the convexity at the largest offsets, as the
+  MATLAB function of the same name. It returns the fitted profile and the
+  knickpoints as a data frame or a `SpatVector`.
 
 ## Bug fixes
 
