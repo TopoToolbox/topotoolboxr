@@ -1,24 +1,3 @@
-# A hand-made Y-shaped network on a 5 x 6 grid (cell size 10):
-#
-#   col:  0 1 2 3 4 5
-#   row 0   A . B . .     A = (0,1)  B = (0,3)
-#   row 1   . . C . .     C = (1,2)  confluence
-#   row 2   . . D . .     D = (2,2)
-#   row 3   . . E . .     E = (3,2)  outlet
-#
-# Nodes are numbered A, B, C, D, E (0-based indices 0 to 4).
-make_y_network <- function() {
-  r <- terra::rast(nrows = 5, ncols = 6, xmin = 0, xmax = 60, ymin = 0,
-                   ymax = 50, crs = "EPSG:25833")
-  s <- list(stream = c(1L, 3L, 8L, 14L, 20L),
-            source = c(0L, 1L, 2L, 3L),
-            target = c(2L, 2L, 3L, 4L),
-            raster = r,
-            cellsize = 10)
-  class(s) <- "STREAMobj"
-  s
-}
-
 d_diag <- 10 * sqrt(2)
 
 test_that("distances on a hand-made network are correct", {
