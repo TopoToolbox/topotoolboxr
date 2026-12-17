@@ -51,7 +51,7 @@ imposemin <- function(s, dem, minimum_slope = 0) {
 stream_gradient <- function(s, dem, impose = FALSE) {
   z <- ezgetnal(s, dem)
   if (impose) z <- imposemin(s, z)
-  g <- numeric(length(s$stream))
+  g <- numeric(length(s$IXgrid))
   g[s$source + 1L] <- (z[s$source + 1L] - z[s$target + 1L]) /
     node_to_node_distance(s)
   g

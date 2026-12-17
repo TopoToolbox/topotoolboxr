@@ -14,12 +14,10 @@
 #' \code{TRUE} if the two objects are aligned, \code{FALSE} otherwise
 #'
 #' @examples
-#' \dontrun{
 #' M <- matrix(1:25, 5, 5)
 #' DEM <- terra::rast(M, crs="EPSG:25833")
 #' FD <- FLOWobj(DEM)
 #' print(validatealignment(M, DEM, FD))
-#' }
 #'
 #' @export
 validatealignment <- function(...) {

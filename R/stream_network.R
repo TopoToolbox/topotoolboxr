@@ -2,21 +2,36 @@
 # edge list of a STREAMobj. `out` is a node attribute list, `input` an edge
 # attribute list.
 .stream_traverse <- function(fname, s, out, input) {
-  out <- .C(
+  # The routines are called with literal names, so that R CMD check can verify
+  # them. `s` can be any object with an edge list (source and target), such as
+  # a STREAMobj or a FLOWobj.
+  out <- as.single(out)
+  input <- as.single(input)
+  source <- as.integer(s$source)
+  target <- as.integer(s$target)
+  ne <- as.integer(length(s$source))
+  res <- switch(
     fname,
-    outputR = as.single(out),
-    inputR = as.single(input),
-    sourceR = as.integer(s$source),
-    targetR = as.integer(s$target),
-    edge_countR = as.integer(length(s$source)),
-    NAOK = TRUE
-  )$outputR
-  as.numeric(out) # drops the "Csingle" attribute that .C() leaves on floats
+    wrap_traverse_down_f32_max_add = .C(
+      "wrap_traverse_down_f32_max_add", outputR = out, inputR = input,
+      sourceR = source, targetR = target, edge_countR = ne, NAOK = TRUE),
+    wrap_traverse_up_f32_max_add = .C(
+      "wrap_traverse_up_f32_max_add", outputR = out, inputR = input,
+      sourceR = source, targetR = target, edge_countR = ne, NAOK = TRUE),
+    wrap_traverse_down_f32_min_add = .C(
+      "wrap_traverse_down_f32_min_add", outputR = out, inputR = input,
+      sourceR = source, targetR = target, edge_countR = ne, NAOK = TRUE),
+    wrap_traverse_down_f32_strahler = .C(
+      "wrap_traverse_down_f32_strahler", outputR = out, inputR = input,
+      sourceR = source, targetR = target, edge_countR = ne, NAOK = TRUE),
+    stop("Unknown traversal routine '", fname, "'.", call. = FALSE)
+  )
+  as.numeric(res$outputR) # drops the "Csingle" attribute that .C() leaves
 }
 
 # Helper: in- and outdegree of each node
 .stream_degree <- function(s) {
-  nn <- length(s$stream)
+  nn <- length(s$IXgrid)
   res <- .C(
     "wrap_edgelist_degree",
     indegreeR = integer(nn),
@@ -31,15 +46,36 @@
 
 # Helper: boolean traversal (or/and semiring) of a logical node attribute list
 .stream_traverse_bool <- function(fname, s, nal) {
-  as.logical(.C(
+  direction <- switch(
     fname,
-    outputR = as.integer(nal),
-    inputR = rep(1L, length(s$source)),
-    sourceR = as.integer(s$source),
-    targetR = as.integer(s$target),
-    node_countR = as.integer(length(s$stream)),
-    edge_countR = as.integer(length(s$source))
-  )$outputR)
+    wrap_traverse_up_u32_or_and = "up",
+    wrap_traverse_down_u32_or_and = "down",
+    stop("Unknown traversal routine '", fname, "'.", call. = FALSE)
+  )
+  .traverse_or_and(direction, nal, s, length(s$IXgrid))
+}
+
+# Boolean traversal with the (or, and) semiring of libtopotoolbox. `values` is
+# a logical or integer vector with one value per node, `x` an object with an
+# edge list (source and target). "down" passes values in flow direction, "up"
+# against it.
+.traverse_or_and <- function(direction, values, x, node_count) {
+  values <- as.integer(values)
+  input <- rep(1L, length(x$source))
+  source <- as.integer(x$source)
+  target <- as.integer(x$target)
+  nn <- as.integer(node_count)
+  ne <- as.integer(length(x$source))
+  res <- if (direction == "down") {
+    .C("wrap_traverse_down_u32_or_and", outputR = values, inputR = input,
+       sourceR = source, targetR = target, node_countR = nn,
+       edge_countR = ne)
+  } else {
+    .C("wrap_traverse_up_u32_or_and", outputR = values, inputR = input,
+       sourceR = source, targetR = target, node_countR = nn,
+       edge_countR = ne)
+  }
+  as.logical(res$outputR)
 }
 
 #' Distance between the nodes of each edge
@@ -94,7 +130,7 @@ node_to_node_distance <- function(s) {
 #'
 #' @export
 stream_distance <- function(s, kind = "from_outlet") {
-  nn <- length(s$stream)
+  nn <- length(s$IXgrid)
   d <- node_to_node_distance(s)
   switch(
     kind,
@@ -120,34 +156,111 @@ stream_distance <- function(s, kind = "from_outlet") {
 #' Points of interest of a stream network
 #'
 #' @description
-#' \code{streampoi} finds channel heads, outlets and confluences.
+#' \code{streampoi} finds channel heads, outlets and confluences of a stream
+#' network. The points can be returned as a logical node attribute list, as
+#' cell numbers of the underlying grid, as coordinates, or as a point
+#' \code{SpatVector}.
 #'
 #' @param s STREAMobj
 #'
-#' @param type character
+#' @param type character vector, optional
 #'
-#' One of \code{"channelheads"}, \code{"outlets"}, \code{"confluences"} or \code{"bconfluences"}
-#' (nodes immediately upstream of a confluence).
+#' The kind of points: \code{"channelheads"} (default), \code{"confluences"},
+#' \code{"bconfluences"} (the nodes immediately upstream of a confluence) or
+#' \code{"outlets"}. Several types can be combined, such as
+#' \code{c("channelheads", "outlets")}, which returns the points of any of
+#' these types. Like in the MATLAB version, the names can be abbreviated as
+#' long as they are unique, for example \code{"confluence"} or \code{"outlet"}.
 #'
-#' @return logical vector
+#' @param outformat character, optional
 #'
-#' A logical node attribute list.
+#' The format of the result:
+#' \describe{
+#'   \item{\code{"logical"}}{(default) a logical node attribute list, with one
+#'   value per node. \code{"nal"} is the same.}
+#'   \item{\code{"ix"}}{the cell numbers of the points in the grid from which
+#'   the network was derived (the values of \code{s$IXgrid} at the points).
+#'   They are 1-based and count along the rows, like the cell numbers of
+#'   terra, and can be used with \code{terra::xyFromCell()}.}
+#'   \item{\code{"xy"}}{a matrix with the columns \code{x} and \code{y}.}
+#'   \item{\code{"SpatVector"}}{a point \code{SpatVector} with the coordinate
+#'   reference system of the grid.}
+#' }
+#'
+#' @return A logical vector, an integer vector, a matrix or a
+#' \code{SpatVector}, depending on \code{outformat}. The points of the
+#' formats \code{"ix"}, \code{"xy"} and \code{"SpatVector"} are in the order
+#' of the nodes, that is in ascending order of their cell numbers.
+#'
+#' @note The MATLAB version returns coordinates by default, whereas the
+#' default here is a node attribute list, which is what most functions of this
+#' package take.
+#'
+#' @examples
+#' data(srtm_bigtujunga30m_utm11)
+#' DEM <- terra::unwrap(srtm_bigtujunga30m_utm11)
+#' FD <- FLOWobj(DEM)
+#' S <- STREAMobj(FD, threshold = 1000)
+#'
+#' # Logical node attribute list
+#' sum(streampoi(S, "channelheads"))
+#'
+#' # Coordinates of the confluences
+#' xy <- streampoi(S, "confluence", "xy")
+#' plot(S)
+#' points(xy, pch = 22, bg = "white")
+#'
+#' # Cell numbers of channel heads and outlets
+#' ix <- streampoi(S, c("channelheads", "outlets"), "ix")
+#' terra::xyFromCell(DEM, ix[1:3])
 #'
 #' @export
-streampoi <- function(s, type) {
+streampoi <- function(s, type = "channelheads", outformat = "logical") {
+  if (!inherits(s, "STREAMobj")) {
+    stop("'s' must be a STREAMobj.", call. = FALSE)
+  }
+  types <- c("channelheads", "confluences", "bconfluences", "outlets")
+  formats <- c("logical", "nal", "ix", "xy", "SpatVector")
+  if (!(is.character(type) && length(type) >= 1)) {
+    stop("'type' must be a character vector with the elements ",
+         paste0("'", types, "'", collapse = ", "), ".", call. = FALSE)
+  }
+  matched <- pmatch(type, types)
+  if (anyNA(matched)) {
+    stop("'", type[is.na(matched)][1], "' is not supported. 'type' must be ",
+         "one of ", paste0("'", types, "'", collapse = ", "),
+         ", or an abbreviation that is unique.", call. = FALSE)
+  }
+  if (!(is.character(outformat) && length(outformat) == 1 &&
+          outformat %in% formats)) {
+    stop("'outformat' must be one of ",
+         paste0("'", formats, "'", collapse = ", "), ".", call. = FALSE)
+  }
+
   deg <- .stream_degree(s)
+  v <- logical(length(s$IXgrid))
+  for (t in types[matched]) {
+    v <- v | switch(
+      t,
+      channelheads = deg$outdegree > 0 & deg$indegree == 0,
+      outlets = deg$outdegree == 0 & deg$indegree > 0,
+      confluences = deg$indegree > 1,
+      bconfluences = {
+        b <- logical(length(s$IXgrid))
+        b[s$source + 1L] <- (deg$indegree > 1)[s$target + 1L]
+        b
+      }
+    )
+  }
+
   switch(
-    type,
-    channelheads = deg$outdegree > 0 & deg$indegree == 0,
-    outlets = deg$outdegree == 0 & deg$indegree > 0,
-    confluences = deg$indegree > 1,
-    bconfluences = {
-      out <- logical(length(s$stream))
-      out[s$source + 1L] <- (deg$indegree > 1)[s$target + 1L]
-      out
-    },
-    stop("'", type, "' is not supported. 'type' must be one of 'channelheads', ",
-         "'outlets', 'confluences', 'bconfluences'.", call. = FALSE)
+    outformat,
+    logical = v,
+    nal = v,
+    ix = s$IXgrid[v],
+    xy = node_coordinates(s)[v, , drop = FALSE],
+    SpatVector = terra::vect(node_coordinates(s)[v, , drop = FALSE],
+                             type = "points", crs = terra::crs(s$raster))
   )
 }
 
@@ -171,7 +284,7 @@ subgraph <- function(s, nal) {
   keep <- !is.na(keep) & keep > 0
   new_index <- cumsum(keep) - 1L
   valid <- keep[s$source + 1L] & keep[s$target + 1L]
-  s$stream <- s$stream[keep]
+  s$IXgrid <- s$IXgrid[keep]
   s$source <- as.integer(new_index[s$source[valid] + 1L])
   s$target <- as.integer(new_index[s$target[valid] + 1L])
   s
@@ -242,7 +355,7 @@ downstreamto <- function(s, nodes) {
 #' @export
 conncomps <- function(s) {
   outlets <- streampoi(s, "outlets")
-  labels <- numeric(length(s$stream))
+  labels <- numeric(length(s$IXgrid))
   labels[outlets] <- seq_len(sum(outlets))
   as.integer(.C(
     "wrap_propagatevaluesupstream_f64",
@@ -296,7 +409,7 @@ klargestconncomps <- function(s, k = 1) {
 #'
 #' @export
 trunk <- function(s, downstream_distance = NULL, flowacc = NULL) {
-  nn <- length(s$stream)
+  nn <- length(s$IXgrid)
   if (!is.null(downstream_distance)) {
     dd <- ezgetnal(s, downstream_distance)
   } else if (!is.null(flowacc)) {
@@ -404,5 +517,5 @@ removeedgeeffects <- function(s, fd, dem = NULL) {
   }
   # Propagate the mask downstream along the flow network
   influenced <- .fd_propagate(fd, c(t(mask)), "down") > 0
-  upstreamto(s, !influenced[s$stream + 1L])
+  upstreamto(s, !influenced[s$IXgrid])
 }

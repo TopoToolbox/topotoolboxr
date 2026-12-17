@@ -4,21 +4,68 @@
 \alias{streampoi}
 \title{Points of interest of a stream network}
 \usage{
-streampoi(s, type)
+streampoi(s, type = "channelheads", outformat = "logical")
 }
 \arguments{
 \item{s}{STREAMobj}
 
-\item{type}{character
+\item{type}{character vector, optional
 
-One of \code{"channelheads"}, \code{"outlets"}, \code{"confluences"} or \code{"bconfluences"}
-(nodes immediately upstream of a confluence).}
+The kind of points: \code{"channelheads"} (default), \code{"confluences"},
+\code{"bconfluences"} (the nodes immediately upstream of a confluence) or
+\code{"outlets"}. Several types can be combined, such as
+\code{c("channelheads", "outlets")}, which returns the points of any of
+these types. Like in the MATLAB version, the names can be abbreviated as
+long as they are unique, for example \code{"confluence"} or \code{"outlet"}.}
+
+\item{outformat}{character, optional
+
+The format of the result:
+\describe{
+  \item{\code{"logical"}}{(default) a logical node attribute list, with one
+  value per node. \code{"nal"} is the same.}
+  \item{\code{"ix"}}{the cell numbers of the points in the grid from which
+  the network was derived (the values of \code{s$IXgrid} at the points).
+  They are 1-based and count along the rows, like the cell numbers of
+  terra, and can be used with \code{terra::xyFromCell()}.}
+  \item{\code{"xy"}}{a matrix with the columns \code{x} and \code{y}.}
+  \item{\code{"SpatVector"}}{a point \code{SpatVector} with the coordinate
+  reference system of the grid.}
+}}
 }
 \value{
-logical vector
-
-A logical node attribute list.
+A logical vector, an integer vector, a matrix or a
+\code{SpatVector}, depending on \code{outformat}. The points of the
+formats \code{"ix"}, \code{"xy"} and \code{"SpatVector"} are in the order
+of the nodes, that is in ascending order of their cell numbers.
 }
 \description{
-\code{streampoi} finds channel heads, outlets and confluences.
+\code{streampoi} finds channel heads, outlets and confluences of a stream
+network. The points can be returned as a logical node attribute list, as
+cell numbers of the underlying grid, as coordinates, or as a point
+\code{SpatVector}.
+}
+\note{
+The MATLAB version returns coordinates by default, whereas the
+default here is a node attribute list, which is what most functions of this
+package take.
+}
+\examples{
+data(srtm_bigtujunga30m_utm11)
+DEM <- terra::unwrap(srtm_bigtujunga30m_utm11)
+FD <- FLOWobj(DEM)
+S <- STREAMobj(FD, threshold = 1000)
+
+# Logical node attribute list
+sum(streampoi(S, "channelheads"))
+
+# Coordinates of the confluences
+xy <- streampoi(S, "confluence", "xy")
+plot(S)
+points(xy, pch = 22, bg = "white")
+
+# Cell numbers of channel heads and outlets
+ix <- streampoi(S, c("channelheads", "outlets"), "ix")
+terra::xyFromCell(DEM, ix[1:3])
+
 }

@@ -34,19 +34,26 @@ export(fillsinks)
 export(flow_routing_d8_carve)
 export(flow_routing_d8_edgelist)
 export(flowacc)
+export(flowdistance)
 export(getoutlets)
 export(gradient8)
+export(gradient_secondorder)
 export(grids2pm)
 export(gwdt)
 export(gwdt_computecosts)
 export(has_topotoolbox)
 export(hillshade)
 export(identifyflats)
+export(imageschs)
 export(imposemin)
 export(influencemap)
 export(info)
 export(klargestconncomps)
+export(knickpointfinder)
 export(ksn)
+export(lowerenv)
+export(max_filter)
+export(min_filter)
 export(node_coordinates)
 export(node_indices)
 export(node_to_node_distance)
@@ -55,6 +62,7 @@ export(plotdem)
 export(plotdz)
 export(randomize)
 export(removeedgeeffects)
+export(snap2stream)
 export(source_indices)
 export(stream_distance)
 export(stream_gradient)
@@ -67,23 +75,25 @@ export(unravel_index)
 export(upstreamto)
 export(validatealignment)
 importFrom(colorspace,sequential_hcl)
-importFrom(terra,aggregate)
-importFrom(terra,app)
-importFrom(terra,compareGeom)
-importFrom(terra,crds)
-importFrom(terra,crs)
-importFrom(terra,ext)
-importFrom(terra,is.lonlat)
-importFrom(terra,names)
-importFrom(terra,ncol)
-importFrom(terra,nlyr)
-importFrom(terra,nrow)
-importFrom(terra,plot)
-importFrom(terra,rast)
-importFrom(terra,rasterize)
-importFrom(terra,unwrap)
-importFrom(terra,values)
-importFrom(terra,writeRaster)
-importFrom(terra,xres)
-importFrom(terra,yres)
+importFrom(terra,
+  aggregate,
+  app,
+  compareGeom,
+  crds,
+  crs,
+  ext,
+  is.lonlat,
+  names,
+  ncol,
+  nlyr,
+  nrow,
+  plot,
+  rast,
+  rasterize,
+  unwrap,
+  values,
+  writeRaster,
+  xres,
+  yres
+)
 useDynLib(topotoolboxr, .registration = TRUE, .fixes = "C_")

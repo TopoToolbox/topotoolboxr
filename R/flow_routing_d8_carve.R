@@ -32,10 +32,11 @@ flow_routing_d8_carve <- function(dem,
   # Input validation and value extraction
   dem <- check_grid(dem, "dem")
 
-  # Prepare inputs for flow routing based on raw DEM
+  # Prepare inputs for flow routing based on raw DEM. The distance transform
+  # must use the DEM that was filled with the boundary conditions
   demf <- fillsinks(dem, bc = bc, hybrid = hybrid)
   flats <- identifyflats(demf)
-  dist <- gwdt(dem)
+  dist <- .gwdt_distance(dem, demf, flats)
 
   df <- get_grid_data(demf)
   di <- get_grid_data(dist)

@@ -104,3 +104,29 @@ void wrap_propagatevaluesupstream_f64(double *dataR, int *sourceR,
   R_Free(source);
   R_Free(target);
 }
+
+// Lower convex envelope of the stream profiles. `elevation` is modified in
+// place. The intermediate arrays are allocated here.
+void wrap_lowerenv(float *elevationR, int *knickpointsR, float *distanceR,
+                   int *sourceR, int *targetR, int *edge_countR,
+                   int *node_countR) {
+  ptrdiff_t ne = (ptrdiff_t)edge_countR[0];
+  ptrdiff_t nn = (ptrdiff_t)node_countR[0];
+  ptrdiff_t *source = to_ptrdiff(sourceR, ne);
+  ptrdiff_t *target = to_ptrdiff(targetR, ne);
+  uint8_t *knickpoints = R_Calloc(nn > 0 ? nn : 1, uint8_t);
+  uint8_t *onenvelope = R_Calloc(nn > 0 ? nn : 1, uint8_t);
+  ptrdiff_t *ix = R_Calloc(nn > 0 ? nn : 1, ptrdiff_t);
+  for (ptrdiff_t i = 0; i < nn; i++) {
+    knickpoints[i] = knickpointsR[i] != 0;
+  }
+
+  lowerenv(elevationR, knickpoints, distanceR, ix, onenvelope, source, target,
+           ne, nn);
+
+  R_Free(source);
+  R_Free(target);
+  R_Free(knickpoints);
+  R_Free(onenvelope);
+  R_Free(ix);
+}

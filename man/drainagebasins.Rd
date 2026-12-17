@@ -4,32 +4,67 @@
 \alias{drainagebasins}
 \title{Delineate drainage basins}
 \usage{
-drainagebasins(fd, outlets = NULL)
+drainagebasins(fd, outlets = NULL, xy = NULL, order = NULL)
 }
 \arguments{
 \item{fd}{FLOWobj}
 
-\item{outlets}{numeric vector, SpatRaster or matrix, optional
+\item{outlets}{optional
 
-The outlets of the basins. Either a vector of cell numbers (1-based and
-counted along the rows, as in terra, see \code{terra::cellFromXY()}), or a
-grid that is aligned with the FLOWobj, in which the non-zero cells are the
-outlets. Defaults to \code{NULL}, which uses all outlets of the flow
-network, see \code{\link{getoutlets}}. The outlets must not be nested: no
-outlet may be upstream of another one. Use \code{\link{dependencemap}} for
-the upslope area of locations along a river.}
+The outlets of the basins. One of
+\describe{
+  \item{\code{NULL}}{(default) all outlets of the flow network, see
+  \code{\link{getoutlets}}.}
+  \item{a numeric vector}{cell numbers of the outlets. Like the cell numbers
+  of terra, they are 1-based and count along the rows, see
+  \code{terra::cellFromXY()}.}
+  \item{a STREAMobj}{the outlets of the stream network, which must have been
+  derived from the same grid as \code{fd}. Each connected component of the
+  network gets its own basin.}
+  \item{a SpatRaster or matrix}{a grid that is aligned with \code{fd}, in
+  which the non-zero cells are the outlets. If \code{order} is supplied, the
+  grid is instead a grid of stream orders.}
+}}
+
+\item{xy}{matrix or data.frame, optional
+
+The outlets as coordinates: a matrix with the x and y coordinates in the
+columns, in the coordinate reference system of \code{fd}. Use it instead of
+\code{outlets}.}
+
+\item{order}{integer, optional
+
+A stream order. If \code{outlets} is a STREAMobj, the basins of the streams
+with this Strahler order are delineated: the outlets are the last nodes of
+the streams of that order before they join a stream of higher order or end.
+If \code{outlets} is a grid of stream orders, the outlets are the cells of
+that order whose downstream neighbor has a different order. Streams that
+end at the edge of the grid have no outlet in this case.}
 }
 \value{
 SpatRaster
 
 A grid with the geometry of \code{fd} in which each cell holds the label of
 its drainage basin. The basins are numbered 1, 2, ... in the order of the
-outlets (ascending cell numbers if the outlets are a grid or the default).
+outlets (ascending cell numbers for the default, a STREAMobj or a grid).
 Cells that do not drain to any of the outlets have the label 0.
 }
 \description{
 \code{drainagebasins} delineates the drainage basins of a flow network. Each
 basin consists of all cells that drain to one outlet and has a unique label.
+The outlets can be all outlets of the flow network (default), locations that
+are given as cell numbers or coordinates, the outlets of a stream network,
+or the outlets of the streams of a certain stream order.
+}
+\details{
+Each cell gets the label of the first outlet that is found on its flow path.
+The outlets can therefore be nested: if an outlet is upstream of another
+one, the basin of the upstream outlet is excluded from the basin of the
+downstream outlet. Use \code{\link{dependencemap}} for the entire upslope
+area of locations along a river.
+
+The labels are arbitrary numbers. Unlike the MATLAB version, the basins of
+the default outlets are numbered in the order of their cell numbers.
 }
 \examples{
 data(srtm_bigtujunga30m_utm11)
@@ -46,4 +81,20 @@ A <- flowacc(FD)
 largest <- which.max(terra::values(A, mat = FALSE))
 plot(drainagebasins(FD, outlets = largest) > 0)
 
+# The basins of the outlets of a stream network
+S <- STREAMobj(FD, threshold = 1000)
+plot(drainagebasins(FD, S), legend = FALSE)
+
+# All basins of first-order streams
+B1 <- drainagebasins(FD, S, order = 1)
+plot(B1 > 0)
+
+# Basins from coordinates
+xy <- terra::xyFromCell(DEM, largest)
+plot(drainagebasins(FD, xy = xy) > 0)
+
+}
+\seealso{
+\code{\link{getoutlets}}, \code{\link{streampoi}},
+\code{\link{dependencemap}}
 }
