@@ -34,4 +34,20 @@ void wrap_edgelist_degree(int *indegreeR, int *outdegreeR, int *sourceR, int *ta
 void wrap_streamquad_trapz_f64(double *integralR, double *integrandR, int *sourceR, int *targetR, float *weightR, int *edge_countR);
 void wrap_propagatevaluesupstream_f64(double *dataR, int *sourceR, int *targetR, int *edge_countR);
 
+void wrap_lowerenv(float *elevationR, int *knickpointsR, float *distanceR, int *sourceR, int *targetR, int *edge_countR, int *node_countR);
+
+// Value filters (wrap_filters.c)
+void wrap_min_filter(float *outputR, float *demR, int *seR, int *io_dimsR, int *se_dimsR);
+void wrap_max_filter(float *outputR, float *demR, int *seR, int *io_dimsR, int *se_dimsR);
+void wrap_min_filter_square(float *outputR, float *demR, int *widthR, int *io_dimsR);
+void wrap_max_filter_square(float *outputR, float *demR, int *widthR, int *io_dimsR);
+
+// Second-order gradient (wrap_gradient_secondorder.c)
+void wrap_gradient_secondorder(float *p0R, float *p1R, float *demR, float *cellsizeR, int *dimsR);
+
+// Excess topography (wrap_excesstopography.c)
+void wrap_excesstopography(float *excess, float *dem, float *threshold_slopes, float *cellsize, int *dimsR);
+void wrap_excesstopography_fmm2d(float *excess, float *dem, float *threshold_slopes, float *cellsize, int *dimsR);
+void wrap_excesstopography_fmm3d(float *excess, float *dem, float *lithstack, float *threshold_slopes, float *cellsize, int *dimsR, int *nlayersR);
+
 #endif // TOPOTOOLBOXR_H
