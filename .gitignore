@@ -6,3 +6,8 @@
 .quarto
 */.DS_Store
 *.swp
+
+# Compiled code
+src/*.o
+src/*.so
+src/*.dll

@@ -3,20 +3,7 @@
 # cell (row-major). Direction "down" passes values in flow direction, "up"
 # against it.
 .fd_propagate <- function(fd, values, direction) {
-  fname <- if (direction == "down") {
-    "wrap_traverse_down_u32_or_and"
-  } else {
-    "wrap_traverse_up_u32_or_and"
-  }
-  .C(
-    fname,
-    outputR = as.integer(values),
-    inputR = rep(1L, length(fd$source)),
-    sourceR = as.integer(fd$source),
-    targetR = as.integer(fd$target),
-    node_countR = as.integer(prod(dim_cr(fd))),
-    edge_countR = as.integer(length(fd$source))
-  )$outputR
+  .traverse_or_and(direction, values, fd, prod(dim_cr(fd)))
 }
 
 # Logical vector (row-major) of the non-zero, non-missing cells of a grid

@@ -1,18 +1,25 @@
 Package: topotoolboxr
 Version: 0.0.1
 Title: R Interface to TopoToolbox
-Authors@R: c(person("Domenic", "Bartha", role = c("cre","aut"),
-                     email = "bartha1@uni-potsdam.de"))
-Maintainer: Domenic Bartha <bartha1@uni-potsdam.de>
+Authors@R: c(
+    person("Wolfgang", "Schwanghart", role = c("cre", "aut"),
+           email = "w.schwanghart@fu-berlin.de"),
+    person("Michael", "Dietze", role = "aut"),
+    person("Kilian", "Lenz", role = "aut"),
+    person("William", "Kearney", role = "aut")
+  )
+Maintainer: Wolfgang Schwanghart <w.schwanghart@fu-berlin.de>
 Depends: R (>= 4.1.0),
-	 terra,
-     colorspace,
-     OpenImageR
+    terra
 License: GPL-3 + file LICENSE
-Imports: graphics,
+Imports: colorspace,
+    graphics,
     grDevices,
     stats
-Description: Topotoolboxr provides an R interface to TopoToolbox, a set of tools for digital terrain analysis and landscape evolution modeling.
+Description: Topotoolboxr provides an R interface to TopoToolbox, a set of
+    tools for digital terrain analysis and landscape evolution modeling. It
+    builds on the libtopotoolbox C library described in Kearney et al.
+    (2026) <doi:10.5194/esurf-14-865-2026>.
 Encoding: UTF-8
 LazyData: true
 URL: https://github.com/TopoToolbox/topotoolboxr, https://github.com/TopoToolbox

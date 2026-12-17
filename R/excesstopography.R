@@ -58,9 +58,6 @@
 #' Mathematics of Computation, 74, 250, 603-627.
 #'
 #' @examples
-#'
-#' \dontrun{
-#'
 #' data(srtm_bigtujunga30m_utm11)
 #' DEM <- terra::unwrap(srtm_bigtujunga30m_utm11)
 #' DEMext <- excesstopography(DEM, tan(20*pi/180))
@@ -77,8 +74,6 @@
 #' L <- c(DEM - 100, DEM)
 #' E3 <- excesstopography(DEM, c(tan(40*pi/180), tan(25*pi/180)),
 #'                        method = "fmm3d", lithstack = L)
-#'
-#' }
 #'
 #' @export
 
@@ -159,24 +154,18 @@ excesstopography <- function(dem, threshold_slope, method = "fsm2d",
   }
 
   output <- single(n)
-  result <- .C(
-    .excesstopography_routine(method),
-    outputR = as.single(output),
-    demR = as.single(dem$z),
-    thresholdR = as.single(threshold_grid),
-    cellsizeR = as.single(dem$cellsize),
-    dimsR = as.integer(dem$dims),
-    NAOK = TRUE
-  )$outputR
+  result <- if (method == "fsm2d") {
+    .C("wrap_excesstopography", outputR = as.single(output),
+       demR = as.single(dem$z), thresholdR = as.single(threshold_grid),
+       cellsizeR = as.single(dem$cellsize), dimsR = as.integer(dem$dims),
+       NAOK = TRUE)$outputR
+  } else {
+    .C("wrap_excesstopography_fmm2d", outputR = as.single(output),
+       demR = as.single(dem$z), thresholdR = as.single(threshold_grid),
+       cellsizeR = as.single(dem$cellsize), dimsR = as.integer(dem$dims),
+       NAOK = TRUE)$outputR
+  }
 
   terra::values(ext) <- as.numeric(result)
   return(ext)
-}
-
-# Name of the C routine of a two-dimensional method
-.excesstopography_routine <- function(method) {
-  switch(method,
-         fsm2d = "wrap_excesstopography",
-         fmm2d = "wrap_excesstopography_fmm2d",
-         stop("No routine for method '", method, "'.", call. = FALSE))
 }

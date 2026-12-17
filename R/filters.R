@@ -76,25 +76,29 @@ max_filter <- function(dem, kernel = 3) {
            call. = FALSE)
     }
     # libtopotoolbox expects the structuring element in row-major order
-    res <- .C(
-      paste0("wrap_", type, "_filter"),
-      outputR = single(n),
-      demR = as.single(d$z),
-      seR = as.integer(t(kernel) != 0),
-      io_dimsR = as.integer(d$dims),
-      se_dimsR = as.integer(c(ncol(kernel), nrow(kernel))),
-      NAOK = TRUE
-    )$outputR
+    se <- as.integer(t(kernel) != 0)
+    se_dims <- as.integer(c(ncol(kernel), nrow(kernel)))
+    res <- if (type == "min") {
+      .C("wrap_min_filter", outputR = single(n), demR = as.single(d$z),
+         seR = se, io_dimsR = as.integer(d$dims), se_dimsR = se_dims,
+         NAOK = TRUE)$outputR
+    } else {
+      .C("wrap_max_filter", outputR = single(n), demR = as.single(d$z),
+         seR = se, io_dimsR = as.integer(d$dims), se_dimsR = se_dims,
+         NAOK = TRUE)$outputR
+    }
   } else if (is.numeric(kernel) && length(kernel) == 1 && !is.na(kernel) &&
                kernel == round(kernel) && kernel >= 1 && kernel <= 255) {
-    res <- .C(
-      paste0("wrap_", type, "_filter_square"),
-      outputR = single(n),
-      demR = as.single(d$z),
-      widthR = as.integer(kernel),
-      io_dimsR = as.integer(d$dims),
-      NAOK = TRUE
-    )$outputR
+    width <- as.integer(kernel)
+    res <- if (type == "min") {
+      .C("wrap_min_filter_square", outputR = single(n),
+         demR = as.single(d$z), widthR = width,
+         io_dimsR = as.integer(d$dims), NAOK = TRUE)$outputR
+    } else {
+      .C("wrap_max_filter_square", outputR = single(n),
+         demR = as.single(d$z), widthR = width,
+         io_dimsR = as.integer(d$dims), NAOK = TRUE)$outputR
+    }
   } else {
     stop("'kernel' must be an integer between 1 and 255 (the width of a ",
          "square window) or a matrix.", call. = FALSE)

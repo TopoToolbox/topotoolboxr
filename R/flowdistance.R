@@ -90,7 +90,7 @@ flowdistance <- function(fd, seeds = NULL, xy = NULL,
       fname <- "wrap_traverse_down_f32_max_add"
     }
     if (!is.null(seed)) init[seed] <- 0
-    d <- .fd_traverse(fname, fd, init, w)
+    d <- .stream_traverse(fname, fd, init, w)
     d[!is.finite(d)] <- NA_real_
   }
   .fd_raster(fd, d)
@@ -140,20 +140,6 @@ flowdistance <- function(fd, seeds = NULL, xy = NULL,
   t <- fd$target
   diagonal <- (s %/% nc != t %/% nc) & (s %% nc != t %% nc)
   cs * ifelse(diagonal, sqrt(2), 1)
-}
-
-# Run one of the traverse functions of libtopotoolbox on the edge list
-.fd_traverse <- function(fname, fd, out, input) {
-  res <- .C(
-    fname,
-    outputR = as.single(out),
-    inputR = as.single(input),
-    sourceR = as.integer(fd$source),
-    targetR = as.integer(fd$target),
-    edge_countR = as.integer(length(fd$source)),
-    NAOK = TRUE
-  )$outputR
-  as.numeric(res)
 }
 
 # Distance along the flow path to the first seed downstream (or to the end of

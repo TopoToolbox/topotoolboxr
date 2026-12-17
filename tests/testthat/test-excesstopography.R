@@ -124,10 +124,3 @@ test_that("wrong input gives clear errors", {
   expect_error(excesstopography(dem, c(0.5, 0.6), "fmm3d", lithstack = 1),
                "SpatRaster")
 })
-
-test_that("each method calls its own routine", {
-  expect_equal(topotoolboxr:::.excesstopography_routine("fsm2d"),
-               "wrap_excesstopography")
-  expect_equal(topotoolboxr:::.excesstopography_routine("fmm2d"),
-               "wrap_excesstopography_fmm2d")
-})

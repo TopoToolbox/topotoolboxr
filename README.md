@@ -89,7 +89,7 @@ install.packages("devtools")
 install.packages("terra")
 install.packages("sf")
 install.packages(c("roxygen2","usethis", "testthat"))
-install.packages(c('colorspace', 'OpenImageR'))
+install.packages('colorspace')
 ```
 Now set the working directory to the cloned topotoolboxr-folder.
 ```

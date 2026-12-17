@@ -24,6 +24,13 @@ gwdt <- function(dem) {
 
   demf <- fillsinks(dem)
   flats <- identifyflats(demf)
+  .gwdt_distance(dem, demf, flats)
+}
+
+# Gray-weighted distance transform of the flats of a sink-filled DEM `demf`
+# that was derived from `dem`. flow_routing_d8_carve() uses this with a DEM
+# that was filled with user-defined boundary conditions.
+.gwdt_distance <- function(dem, demf, flats) {
   costs <- gwdt_computecosts(flats, dem, demf)
 
   fl <- get_grid_data(flats)

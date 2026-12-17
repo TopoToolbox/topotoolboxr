@@ -56,7 +56,6 @@ than the DEM are accepted.
 }
 \examples{
 
-\dontrun{
 
 data(srtm_bigtujunga30m_utm11)
 DEM <- terra::unwrap(srtm_bigtujunga30m_utm11)
@@ -74,9 +73,6 @@ plot(hillshade(E), col = grey.colors(256))
 L <- c(DEM - 100, DEM)
 E3 <- excesstopography(DEM, c(tan(40*pi/180), tan(25*pi/180)),
                        method = "fmm3d", lithstack = L)
-
-}
-
 }
 \references{
 Anand, S. K., Bertagni, M. B., Singh, A., and Porporato, A. (2023).

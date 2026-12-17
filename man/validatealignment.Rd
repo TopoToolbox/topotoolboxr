@@ -22,11 +22,8 @@ logical
 same coordinate system.
 }
 \examples{
-\dontrun{
 M <- matrix(1:25, 5, 5)
 DEM <- terra::rast(M, crs="EPSG:25833")
 FD <- FLOWobj(DEM)
 print(validatealignment(M, DEM, FD))
-}
-
 }

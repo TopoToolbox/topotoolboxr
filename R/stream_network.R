@@ -2,16 +2,31 @@
 # edge list of a STREAMobj. `out` is a node attribute list, `input` an edge
 # attribute list.
 .stream_traverse <- function(fname, s, out, input) {
-  out <- .C(
+  # The routines are called with literal names, so that R CMD check can verify
+  # them. `s` can be any object with an edge list (source and target), such as
+  # a STREAMobj or a FLOWobj.
+  out <- as.single(out)
+  input <- as.single(input)
+  source <- as.integer(s$source)
+  target <- as.integer(s$target)
+  ne <- as.integer(length(s$source))
+  res <- switch(
     fname,
-    outputR = as.single(out),
-    inputR = as.single(input),
-    sourceR = as.integer(s$source),
-    targetR = as.integer(s$target),
-    edge_countR = as.integer(length(s$source)),
-    NAOK = TRUE
-  )$outputR
-  as.numeric(out) # drops the "Csingle" attribute that .C() leaves on floats
+    wrap_traverse_down_f32_max_add = .C(
+      "wrap_traverse_down_f32_max_add", outputR = out, inputR = input,
+      sourceR = source, targetR = target, edge_countR = ne, NAOK = TRUE),
+    wrap_traverse_up_f32_max_add = .C(
+      "wrap_traverse_up_f32_max_add", outputR = out, inputR = input,
+      sourceR = source, targetR = target, edge_countR = ne, NAOK = TRUE),
+    wrap_traverse_down_f32_min_add = .C(
+      "wrap_traverse_down_f32_min_add", outputR = out, inputR = input,
+      sourceR = source, targetR = target, edge_countR = ne, NAOK = TRUE),
+    wrap_traverse_down_f32_strahler = .C(
+      "wrap_traverse_down_f32_strahler", outputR = out, inputR = input,
+      sourceR = source, targetR = target, edge_countR = ne, NAOK = TRUE),
+    stop("Unknown traversal routine '", fname, "'.", call. = FALSE)
+  )
+  as.numeric(res$outputR) # drops the "Csingle" attribute that .C() leaves
 }
 
 # Helper: in- and outdegree of each node
@@ -31,15 +46,36 @@
 
 # Helper: boolean traversal (or/and semiring) of a logical node attribute list
 .stream_traverse_bool <- function(fname, s, nal) {
-  as.logical(.C(
+  direction <- switch(
     fname,
-    outputR = as.integer(nal),
-    inputR = rep(1L, length(s$source)),
-    sourceR = as.integer(s$source),
-    targetR = as.integer(s$target),
-    node_countR = as.integer(length(s$IXgrid)),
-    edge_countR = as.integer(length(s$source))
-  )$outputR)
+    wrap_traverse_up_u32_or_and = "up",
+    wrap_traverse_down_u32_or_and = "down",
+    stop("Unknown traversal routine '", fname, "'.", call. = FALSE)
+  )
+  .traverse_or_and(direction, nal, s, length(s$IXgrid))
+}
+
+# Boolean traversal with the (or, and) semiring of libtopotoolbox. `values` is
+# a logical or integer vector with one value per node, `x` an object with an
+# edge list (source and target). "down" passes values in flow direction, "up"
+# against it.
+.traverse_or_and <- function(direction, values, x, node_count) {
+  values <- as.integer(values)
+  input <- rep(1L, length(x$source))
+  source <- as.integer(x$source)
+  target <- as.integer(x$target)
+  nn <- as.integer(node_count)
+  ne <- as.integer(length(x$source))
+  res <- if (direction == "down") {
+    .C("wrap_traverse_down_u32_or_and", outputR = values, inputR = input,
+       sourceR = source, targetR = target, node_countR = nn,
+       edge_countR = ne)
+  } else {
+    .C("wrap_traverse_up_u32_or_and", outputR = values, inputR = input,
+       sourceR = source, targetR = target, node_countR = nn,
+       edge_countR = ne)
+  }
+  as.logical(res$outputR)
 }
 
 #' Distance between the nodes of each edge

@@ -3,3 +3,8 @@
 (\.github$|\.github/)
 ^src/libs/libtopotoolbox/\.clang-format$
 ^src/libs/libtopotoolbox/src/libtopotoolbox.a$
+^src/libs/libtopotoolbox/docs$
+^src/libs/libtopotoolbox/test$
+^src/libs/libtopotoolbox/cmake$
+^src/libs/libtopotoolbox/CMakeLists\.txt$
+^src/libs/libtopotoolbox/src/CMakeLists\.txt$
