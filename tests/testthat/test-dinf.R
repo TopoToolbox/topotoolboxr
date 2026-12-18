@@ -140,7 +140,7 @@ test_that("edge lists are sorted, fractions sum to one and flow is conserved", {
 
   # The fractions of the edges leaving a cell sum to one
   sums <- tapply(fd$fraction, fd$source, sum)
-  expect_equal(unname(sums), rep(1, length(sums)), tolerance = 1e-5)
+  expect_equal(as.vector(sums), rep(1, length(sums)), tolerance = 1e-5)
 
   # All edges join neighbouring cells and none leaves the grid
   nc <- terra::ncol(dem)
