@@ -65,6 +65,7 @@ Useful links:
   \item \url{https://topotoolbox.github.io/topotoolboxr/}
   \item \url{https://github.com/TopoToolbox/topotoolboxr}
   \item \url{https://github.com/TopoToolbox}
+  \item \url{https://topotoolbox.wordpress.com}
   \item Report bugs at \url{https://github.com/TopoToolbox/topotoolboxr/issues}
 }
 
