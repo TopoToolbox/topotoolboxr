@@ -27,6 +27,11 @@ package [pytopotoolbox](https://github.com/TopoToolbox/pytopotoolbox). This
 vignette walks through a typical analysis, from a DEM to flow directions,
 stream networks, drainage basins, river profiles and knickpoints.
 
+Also take a look at the [TopoToolbox blog](https://topotoolbox.wordpress.com/) 
+and the [TopoToolbox Gallery](https://topotoolbox.github.io/gallery/). Both 
+feature additional examples in all programming languages in which TopoToolbox 
+is available.
+
 ```{r library}
 library(topotoolboxr)
 ```

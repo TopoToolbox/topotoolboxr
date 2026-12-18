@@ -74,6 +74,7 @@ Useful links:
 
 Authors:
 \itemize{
+  \item Wolfgang Schwanghart \email{w.schwanghart@fu-berlin.de}
   \item Michael Dietze
   \item Kilian Lenz
   \item William Kearney
