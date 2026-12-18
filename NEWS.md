@@ -13,6 +13,17 @@
 
 ## Flow networks
 
+* `FLOWobj(dem, method = "dinf")` computes D-infinity flow directions
+  (Tarboton, 1997): the flow of a cell is split between the two neighbors that
+  enclose the steepest descent direction. Flats are routed along the shortest
+  path to their sills. The object stores the proportion of the flow along each
+  edge in `fraction`. `flowacc()`, `dependencemap()`, `influencemap()`,
+  `getoutlets()` and `removeedgeeffects()` accept it. `STREAMobj()`,
+  `drainagebasins()`, `flowdistance()` and `snap2stream(alongflow = )` need
+  one downstream neighbor per cell and stop with an error. `libtopotoolbox`
+  does not build the D-infinity routines by default, so they are compiled
+  through `src/tt_dinf.c`.
+
 * `FLOWobj()` stores flow directions as an edge list. New functions:
   `flowacc()`, `drainagebasins()` (outlets as cells, coordinates, a
   `STREAMobj` or a stream order), `getoutlets()`, `dependencemap()`,
@@ -39,6 +50,11 @@
   package has a pkgdown configuration (`_pkgdown.yml`) for a website.
 * Several help pages that carried only a function name as the title have a
   descriptive title now.
+
+* The example DEM is available as the data set `srtm_bigtujunga30m_utm11` only.
+  The GeoTIFF of the same DEM is no longer installed (it was a duplicate of
+  the data set and made up a third of the installed size). Its source is
+  `data-raw/srtm_bigtujunga30m_utm11.tif` in the repository.
 
 ## Bug fixes
 

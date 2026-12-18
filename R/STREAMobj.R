@@ -85,6 +85,7 @@ STREAMobj <- function(fd,
   if (!inherits(fd, "FLOWobj")) {
     stop("'fd' must be a FLOWobj.", call. = FALSE)
   }
+  .require_single_flow(fd, "STREAMobj")
   dims <- dim_cr(fd) # ncol, nrow
   ncells <- prod(dims)
   cs <- terra::xres(fd$raster)

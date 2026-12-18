@@ -165,6 +165,7 @@ drainagebasins <- function(fd, outlets = NULL, xy = NULL, order = NULL) {
   if (!inherits(fd, "FLOWobj")) {
     stop("'fd' must be a FLOWobj.", call. = FALSE)
   }
+  .require_single_flow(fd, "drainagebasins")
   n <- prod(dim_cr(fd))
   idx <- .fd_outlet_cells(fd, outlets, xy, order, n)
 
@@ -263,6 +264,11 @@ drainagebasins <- function(fd, outlets = NULL, xy = NULL, order = NULL) {
 #' A logical grid with the geometry of \code{fd} that is \code{TRUE} in the
 #' cells that drain to at least one of the locations.
 #'
+#' @details
+#' \code{fd} can be a D8 or a D-infinity FLOWobj. With D-infinity, a cell
+#' belongs to the dependence map if any fraction of its flow reaches a
+#' location.
+#'
 #' @seealso \code{\link{influencemap}} for the downslope area,
 #' \code{\link{drainagebasins}}
 #'
@@ -302,6 +308,10 @@ dependencemap <- function(fd, l) {
 #'
 #' A logical grid with the geometry of \code{fd} that is \code{TRUE} in the
 #' cells that are downstream of at least one of the locations.
+#'
+#' @details
+#' \code{fd} can be a D8 or a D-infinity FLOWobj. With D-infinity, the map
+#' contains every cell that receives any fraction of the flow from a location.
 #'
 #' @seealso \code{\link{dependencemap}} for the upslope area
 #'

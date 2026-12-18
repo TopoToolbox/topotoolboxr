@@ -24,6 +24,11 @@ cells that drain to at least one of the locations.
 \code{dependencemap} delineates the area that drains to specific locations:
 all cells that are upstream of, or identical to, the cells in a mask.
 }
+\details{
+\code{fd} can be a D8 or a D-infinity FLOWobj. With D-infinity, a cell
+belongs to the dependence map if any fraction of its flow reaches a
+location.
+}
 \examples{
 data(srtm_bigtujunga30m_utm11)
 DEM <- terra::unwrap(srtm_bigtujunga30m_utm11)

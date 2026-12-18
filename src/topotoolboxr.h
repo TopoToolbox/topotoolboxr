@@ -19,6 +19,12 @@ void wrap_gwdt(float *distR, float *costsR, int *flatsR, int *dimsR);
 
 void wrap_flow_routing_d8_carve(int *sourceR, int *directionR, float *demR, float *distR, int *flatsR, int *dimsR);
 
+void wrap_dinf_directions(int *directionR, float *propR, float *demR, int *dimsR);
+
+void wrap_dinf_flats(int *rdirectionR, int *directionR, float *demR, int *dimsR);
+
+void wrap_dinf_edgelist(int *sourceR, int *targetR, int *streamR, float *fractionR, int *edge_countR, int *directionR, float *propR, int *rdirectionR, int *dimsR);
+
 void wrap_flow_routing_d8_edgelist(int *edge_countR, int *sourceR, int *targetR, int *nodeR, int *directionR, int *dimsR);
 
 void wrap_flow_accumulation_edgelist(float *accR, int *sourceR, int *targetR, float *fractionR, float *weightR, int *edge_countR, int *dimsR);

@@ -62,6 +62,7 @@ flowdistance <- function(fd, seeds = NULL, xy = NULL,
   if (!inherits(fd, "FLOWobj")) {
     stop("'fd' must be a FLOWobj.", call. = FALSE)
   }
+  .require_single_flow(fd, "flowdistance")
   dirs <- c("upstream", "downstream", "maxdownstream", "mindownstream")
   if (!(is.character(direction) && length(direction) == 1)) {
     stop("'direction' must be one of ", paste0("'", dirs, "'", collapse = ", "),
