@@ -2,7 +2,7 @@
 % Please edit documentation in R/gradient8.R
 \name{gradient8}
 \alias{gradient8}
-\title{gradient8}
+\title{Maximum downslope gradient of a DEM}
 \usage{
 gradient8(dem, unit = "tangent", use_mp = 0)
 }

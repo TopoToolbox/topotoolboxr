@@ -2,7 +2,7 @@
 % Please edit documentation in R/hillshade.R
 \name{hillshade}
 \alias{hillshade}
-\title{hillshade}
+\title{Hillshade of a DEM}
 \usage{
 hillshade(dem, azimuth = 315, altitude = 60, exaggerate = 1, fused = TRUE)
 }

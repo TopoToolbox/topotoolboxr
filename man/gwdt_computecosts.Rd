@@ -2,7 +2,7 @@
 % Please edit documentation in R/gwdt_computecosts.R
 \name{gwdt_computecosts}
 \alias{gwdt_computecosts}
-\title{wrap_gwdt_computecosts}
+\title{Costs for the grey-weighted distance transform}
 \usage{
 gwdt_computecosts(flats, original_dem, filled_dem)
 }

@@ -38,6 +38,18 @@ chi   <- chitransform(S, A)
 plotdz(S, DEM, distance = chi)           # long profile in chi space
 ```
 
+# Documentation
+
+* **Getting started:** a vignette takes you from a DEM to flow directions,
+  stream networks, drainage basins, river profiles and knickpoints. Read it
+  [online](https://topotoolbox.github.io/topotoolboxr/articles/topotoolboxr.html)
+  or, after installing the package, run `vignette("topotoolboxr")`.
+* **Function reference:** every function has a help page with examples. They
+  are listed by topic on the
+  [website](https://topotoolbox.github.io/topotoolboxr/reference/index.html)
+  and in R with `?topotoolboxr` or `help(package = "topotoolboxr")`.
+* **Citation:** `citation("topotoolboxr")`.
+
 # Working with grids
 
 `topotoolboxr` works directly with the `SpatRaster` class of the
@@ -64,7 +76,7 @@ To install, use `devtools`.
 ```
 #install.packages("devtools")
 library(devtools)
-install_github("TopoToolbox/topotoolboxr")
+install_github("TopoToolbox/topotoolboxr", build_vignettes = TRUE)
 library(topotoolboxr)
 ```
 The following code should now work.

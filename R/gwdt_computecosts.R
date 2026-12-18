@@ -1,4 +1,4 @@
-#' wrap_gwdt_computecosts
+#' Costs for the grey-weighted distance transform
 #'
 #' Compute the cost array used in the gradient-weighted distance
 #' transform (GWDT) algorithm.

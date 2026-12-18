@@ -2,7 +2,7 @@
 % Please edit documentation in R/flow_routing_d8_edgelist.R
 \name{flow_routing_d8_edgelist}
 \alias{flow_routing_d8_edgelist}
-\title{wrap_flow_routing_d8_edgelist}
+\title{Edge list of D8 flow directions}
 \usage{
 flow_routing_d8_edgelist(dem, bc = NULL, hybrid = TRUE)
 }

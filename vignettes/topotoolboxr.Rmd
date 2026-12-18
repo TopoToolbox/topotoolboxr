@@ -1,0 +1,218 @@
+---
+title: "Getting started with topotoolboxr"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Getting started with topotoolboxr}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 6.5,
+  fig.height = 4.8,
+  dpi = 72,
+  out.width = "100%"
+)
+set.seed(1)
+```
+
+`topotoolboxr` analyzes digital elevation models (DEMs) and the river networks
+that they contain. It wraps the C library `libtopotoolbox` and follows the
+function names and concepts of the MATLAB toolbox
+[TopoToolbox 3](https://github.com/TopoToolbox/topotoolbox3) and the Python
+package [pytopotoolbox](https://github.com/TopoToolbox/pytopotoolbox). This
+vignette walks through a typical analysis, from a DEM to flow directions,
+stream networks, drainage basins, river profiles and knickpoints.
+
+```{r library}
+library(topotoolboxr)
+```
+
+## The data
+
+Grids are plain `SpatRaster` objects of the
+[terra](https://rspatial.org/) package, so everything that terra offers works
+on them. The functions of `topotoolboxr` need a grid with one layer, square
+cells and a projected coordinate reference system. `check_grid()` tests for
+this and tells you what to change if a raster does not qualify. Read your own
+DEM with `terra::rast("dem.tif")`. Here we use a 30 m SRTM DEM of the Big
+Tujunga catchment in the San Gabriel Mountains, California, that comes with
+the package.
+
+```{r dem}
+DEM <- terra::unwrap(srtm_bigtujunga30m_utm11)
+DEM <- check_grid(DEM)
+DEM
+```
+
+`imageschs()` shows a grid on top of a hillshade. Without a second grid it
+colors the DEM itself.
+
+```{r imageschs}
+imageschs(DEM, col = "terrain")
+```
+
+## Flow directions and flow accumulation
+
+`FLOWobj()` derives the flow directions. It fills sinks and routes the flow
+over flat areas, so you can use the raw DEM. The result is an object with
+the edges of the flow network, and it is the input to most of the following
+functions. `flowacc()` counts how many cells drain through each cell.
+
+```{r flow}
+FD <- FLOWobj(DEM)
+A <- flowacc(FD)
+terra::plot(log10(A), col = rev(grDevices::hcl.colors(64, "Blues 3")),
+            main = "log10 of upslope area (pixels)")
+```
+
+## Stream networks
+
+A `STREAMobj` is the network of the cells that drain an area of at least
+`threshold` pixels. Its nodes are listed in `IXgrid`, the cell numbers in the
+grid. Everything that has one value for each node is a *node attribute list*,
+a plain numeric vector. `ezgetnal()` takes values from a grid, and `plotc()`
+draws the network colored by a node attribute list.
+
+```{r stream}
+S <- STREAMobj(FD, threshold = 1000)
+S
+imageschs(DEM, col = "grey90", colorbar = FALSE)
+plotc(S, streamorder(S), add = TRUE, col = "viridis",
+      legend_label = "Strahler order")
+```
+
+Functions such as `streampoi()` give you points of interest. The channel
+heads and the confluences of the network are:
+
+```{r poi}
+sum(streampoi(S, "channelheads"))
+sum(streampoi(S, "confluences"))
+```
+
+## Drainage basins
+
+`drainagebasins()` labels every cell with the basin that it drains to. Given
+a `STREAMobj`, the basins belong to the outlets of the network. You can also
+pass coordinates with `xy` or the cell numbers of outlets.
+
+```{r basins}
+B <- drainagebasins(FD, S)
+n <- max(terra::values(B))
+terra::plot(B, col = sample(grDevices::hcl.colors(n, "Zissou 1")),
+            legend = FALSE, main = "")
+plot(S, add = TRUE, col = "black")
+```
+
+Gauging stations rarely sit exactly on the river in a DEM. `snap2stream()`
+moves locations to the closest node of the network, and `alongflow` moves them
+downstream along the flow path instead. Here are five locations that lie
+within 300 m of streams of at least third order, as if they were read from a
+map. We snap them to the network.
+
+```{r snap}
+cells <- sample(S$IXgrid[streamorder(S) >= 3], 5)
+xy <- terra::xyFromCell(DEM, cells) + stats::runif(10, -300, 300)
+snapped <- snap2stream(S, xy)
+snapped[, c("id", "x", "y", "node", "distance", "inrange")]
+```
+
+The snapped locations are the outlets of their own catchments. If one lies
+upstream of another, it is cut out of the larger catchment. Cells that drain
+to none of the locations stay empty.
+
+```{r snap-basins}
+nested <- drainagebasins(FD, xy = snapped[, c("x", "y")])
+nested[nested == 0] <- NA
+terra::plot(nested, col = grDevices::hcl.colors(5, "Pastel 1"),
+            legend = FALSE, main = "", colNA = "white")
+plot(S, add = TRUE, col = "grey30")
+graphics::points(snapped$x, snapped$y, pch = 21, bg = "red", cex = 1.5)
+```
+
+## River profiles
+
+`trunk()` reduces each connected network to its longest stream, a single
+river. `plotdz()` draws its long profile. The distance can also be the
+$\chi$ coordinate of an integral analysis of the profile, see
+`chitransform()`.
+
+```{r profile, fig.height = 4}
+S1 <- trunk(klargestconncomps(S))
+oldpar <- graphics::par(mfrow = c(1, 2))
+plotdz(S1, DEM, dunit = "km")
+plotdz(S1, DEM, distance = chitransform(S1, A))
+graphics::par(oldpar)
+```
+
+The normalized steepness index $k_{sn}$ reveals the parts of the network that
+are steeper than expected from the upslope area. It is a node attribute list.
+
+```{r ksn}
+k <- ksn(S, DEM, A, impose = TRUE)
+plotc(S, k, zlim = c(0, 200), lwd = 2, legend_label = "ksn")
+```
+
+## Knickpoints
+
+`knickpointfinder()` finds the steep convex sections of river profiles. It
+fits the lowest profile that is concave everywhere (`lowerenv()`) to the
+elevations. The nodes where the real profile is highest above the fit are
+knickpoints, as long as they exceed the tolerance `tol` in elevation units.
+
+```{r knickpoints}
+res <- knickpointfinder(S1, DEM, tol = 20, plot = TRUE)
+nrow(res$kp)
+head(res$kp, 3)
+```
+
+It works for a whole network as well. The knickpoints are returned as a
+`data.frame`, or as a `SpatVector` with `outformat = "SpatVector"`.
+
+```{r knickpoints-map}
+S2 <- klargestconncomps(S)
+res <- knickpointfinder(S2, DEM, tol = 20)
+imageschs(DEM, col = "grey90", colorbar = FALSE)
+plot(S2, add = TRUE, col = "grey20")
+graphics::points(res$kp$x, res$kp$y, pch = 21, bg = "red",
+                 cex = 0.6 + res$kp$dz / 80)
+```
+
+## Exporting results
+
+`STREAMobj2SpatVector()` converts a network to lines. It can cut the lines to
+segments of a given length and attach attributes that are summarized for each
+segment.
+
+```{r export}
+v <- STREAMobj2SpatVector(S2, seglength = 1000,
+                          attributes = list(z = list(DEM, "mean"),
+                                          ksn = ksn(S2, DEM, A, impose = TRUE)))
+v
+```
+
+Write it with terra, like any other vector layer. The same is true for grids:
+`terra::writeRaster()` saves a flow accumulation or basin grid.
+
+```{r write, eval = FALSE}
+terra::writeVector(v, "streams.gpkg")
+terra::writeRaster(B, "basins.tif")
+```
+
+## Where to go next
+
+* Every function has a help page with examples, for example `?FLOWobj`,
+  `?STREAMobj`, `?snap2stream` and `?knickpointfinder`. `help(package =
+  "topotoolboxr")` lists all of them.
+* For terrain analysis on grids see `?hillshade`, `?gradient8`,
+  `?gradient_secondorder`, `?min_filter`, `?fillsinks` and `?excesstopography`
+  (the part of a topography that is steeper than a threshold slope).
+* The news file, `utils::news(package = "topotoolboxr")`, lists what is new.
+* If you use `topotoolboxr`, please cite the paper that describes
+  `libtopotoolbox`: Kearney et al. (2026), *TopoToolbox 3, a laboratory for
+  quantitative geomorphology*, Earth Surface Dynamics, 14, 865-885,
+  [doi:10.5194/esurf-14-865-2026](https://doi.org/10.5194/esurf-14-865-2026).
+  `citation("topotoolboxr")` shows how.

@@ -2,7 +2,7 @@
 % Please edit documentation in R/has_topotoolbox.R
 \name{has_topotoolbox}
 \alias{has_topotoolbox}
-\title{has_topotoolbox}
+\title{Check that the C library is included}
 \usage{
 has_topotoolbox()
 }

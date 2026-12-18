@@ -1,0 +1,52 @@
+# Builds the pkgdown website and deploys it to GitHub Pages.
+# It runs when a release is published or when started by hand from the
+# Actions tab. In the repository settings, set Pages > Source to
+# "GitHub Actions". The actions below have to exist in the TopoToolbox/actions
+# mirror, like the ones that ci.yaml uses.
+name: pkgdown
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  pkgdown:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: TopoToolbox/actions/checkout@main
+        with:
+          submodules: true
+      - name: Set up R
+        uses: TopoToolbox/actions/r-lib/actions/setup-r@main
+        with:
+          use-public-rspm: true
+      - name: Set up pandoc
+        uses: TopoToolbox/actions/r-lib/actions/setup-pandoc@main
+      - name: Install dependencies
+        uses: TopoToolbox/actions/r-lib/actions/setup-r-dependencies@main
+        with:
+          extra-packages: any::pkgdown, local::.
+          needs: website
+      - name: Build site
+        run: pkgdown::build_site_github_pages(new_process = FALSE, install = FALSE)
+        shell: Rscript {0}
+      - name: Upload site
+        uses: TopoToolbox/actions/upload-pages-artifact@main
+        with:
+          path: docs
+  deploy:
+    needs: pkgdown
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: TopoToolbox/actions/deploy-pages@main

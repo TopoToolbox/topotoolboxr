@@ -1,4 +1,4 @@
-#' gradient8
+#' Maximum downslope gradient of a DEM
 #'
 #' Computes the gradient of a digital elevation model (DEM) using an 8-direction
 #' algorithm. The algorithm returns the maximum downward gradient and has 

@@ -1,4 +1,4 @@
-#' identifyflats
+#' Identify flats, sills and presills in a DEM
 #'
 #' This function identifies flat pixels in a digital elevation model. 
 #' A flat pixel is one surrounded by pixels with the same or higher 

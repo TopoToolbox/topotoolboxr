@@ -1,4 +1,4 @@
-#' has_topotoolbox
+#' Check that the C library is included
 #'
 #' It is a dummy function that allows us to check for the inclusion of our Src C-functions.
 #'

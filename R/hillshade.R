@@ -1,4 +1,4 @@
-#' hillshade
+#' Hillshade of a DEM
 #'
 #' Compute a hillshade of a digital elevation model
 #'

@@ -32,6 +32,14 @@
   MATLAB function of the same name. It returns the fitted profile and the
   knickpoints as a data frame or a `SpatVector`.
 
+## Documentation
+
+* New vignette `vignette("topotoolboxr")`: a walk through a typical analysis
+  on the Big Tujunga DEM. `?topotoolboxr` lists the functions by topic. The
+  package has a pkgdown configuration (`_pkgdown.yml`) for a website.
+* Several help pages that carried only a function name as the title have a
+  descriptive title now.
+
 ## Bug fixes
 
 * `fillsinks()` and `FLOWobj()` accept boundary conditions given as a matrix

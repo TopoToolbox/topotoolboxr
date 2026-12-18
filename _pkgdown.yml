@@ -1,0 +1,93 @@
+url: https://topotoolbox.github.io/topotoolboxr/
+template:
+  bootstrap: 5
+
+articles:
+  - title: Articles
+    navbar: ~
+    contents:
+      - topotoolboxr
+
+reference:
+  - title: Grids
+    desc: Terrain analysis on `SpatRaster` grids.
+    contents:
+      - check_grid
+      - hillshade
+      - gradient8
+      - gradient_secondorder
+      - min_filter
+      - max_filter
+      - fillsinks
+      - excesstopography
+      - aggregate_grid
+      - grids2pm
+      - and
+      - randomize
+      - info
+      - validatealignment
+  - title: Plotting grids
+    contents:
+      - imageschs
+      - plotdem
+  - title: Flow networks
+    desc: Flow directions, flow accumulation and drainage basins.
+    contents:
+      - FLOWobj
+      - flowacc
+      - flowdistance
+      - drainagebasins
+      - getoutlets
+      - dependencemap
+      - influencemap
+      - removeedgeeffects
+      - flow_routing_d8_carve
+      - flow_routing_d8_edgelist
+      - identifyflats
+      - gwdt
+      - gwdt_computecosts
+  - title: Stream networks
+    desc: The `STREAMobj` and the functions that work on it.
+    contents:
+      - STREAMobj
+      - streampoi
+      - streamorder
+      - snap2stream
+      - subgraph
+      - trunk
+      - clean
+      - conncomps
+      - klargestconncomps
+      - downstreamto
+      - upstreamto
+      - stream_distance
+      - node_to_node_distance
+      - STREAMobj2SpatVector
+      - STREAMobj2SpatRaster
+      - STREAMobj2XY
+      - plot.STREAMobj
+      - plotc
+  - title: River profiles
+    contents:
+      - plotdz
+      - imposemin
+      - lowerenv
+      - knickpointfinder
+      - chitransform
+      - ksn
+      - stream_gradient
+  - title: Node attribute lists and indices
+    contents:
+      - starts_with("ezgetnal")
+      - node_coordinates
+      - node_indices
+      - starts_with("source_indices")
+      - starts_with("target_indices")
+      - starts_with("unravel_index")
+      - starts_with("dim_cr")
+      - get_grid_data
+  - title: Data and package
+    contents:
+      - srtm_bigtujunga30m_utm11
+      - topotoolboxr-package
+      - has_topotoolbox
