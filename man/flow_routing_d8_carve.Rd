@@ -2,7 +2,7 @@
 % Please edit documentation in R/flow_routing_d8_carve.R
 \name{flow_routing_d8_carve}
 \alias{flow_routing_d8_carve}
-\title{wrap_flow_routing_d8_carve}
+\title{D8 flow routing with carving of flat areas}
 \usage{
 flow_routing_d8_carve(dem, bc = NULL, hybrid = TRUE)
 }

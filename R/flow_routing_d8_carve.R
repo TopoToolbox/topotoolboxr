@@ -1,4 +1,4 @@
-#' wrap_flow_routing_d8_carve
+#' D8 flow routing with carving of flat areas
 #'
 #' Compute the flow routing using the D8 algorithm with carving for flat areas.
 #'

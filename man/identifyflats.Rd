@@ -2,7 +2,7 @@
 % Please edit documentation in R/identifyflats.R
 \name{identifyflats}
 \alias{identifyflats}
-\title{identifyflats}
+\title{Identify flats, sills and presills in a DEM}
 \usage{
 identifyflats(dem)
 }

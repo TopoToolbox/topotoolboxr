@@ -1,4 +1,4 @@
-#' fillsinks
+#' Fill sinks in a DEM
 #'
 #'@description Fill sinks (depressions) in the digital elevation model (DEM)
 #'

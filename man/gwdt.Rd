@@ -2,7 +2,7 @@
 % Please edit documentation in R/gwdt.R
 \name{gwdt}
 \alias{gwdt}
-\title{gwdt}
+\title{Grey-weighted distance transform}
 \usage{
 gwdt(dem)
 }

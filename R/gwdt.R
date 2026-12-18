@@ -1,4 +1,4 @@
-#' gwdt
+#' Grey-weighted distance transform
 #'
 #' Perform the grey-weighted distance transform (GWDT) on the DEM. The function
 #' is for internal use and calculates the auxiliary topography in topographic

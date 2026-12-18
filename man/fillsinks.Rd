@@ -2,7 +2,7 @@
 % Please edit documentation in R/fillsinks.R
 \name{fillsinks}
 \alias{fillsinks}
-\title{fillsinks}
+\title{Fill sinks in a DEM}
 \usage{
 fillsinks(dem, bc = NULL, hybrid = TRUE)
 }

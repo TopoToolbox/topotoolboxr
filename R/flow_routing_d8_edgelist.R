@@ -1,4 +1,4 @@
-#' wrap_flow_routing_d8_edgelist
+#' Edge list of D8 flow directions
 #'
 #' Compute downstream pixel indices from flow directions.
 #'
