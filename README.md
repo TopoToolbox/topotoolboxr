@@ -1,7 +1,7 @@
 # topotoolboxr
 
 <p align="center">
-  <img src="man/figures/topotoolboxr_badge_small.png"
+  <img src="man/figures/logo.png"
        width="250"
        alt="topotoolboxr logo">
 </p>
