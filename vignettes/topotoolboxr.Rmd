@@ -70,8 +70,7 @@ functions. `flowacc()` counts how many cells drain through each cell.
 ```{r flow}
 FD <- FLOWobj(DEM)
 A <- flowacc(FD)
-terra::plot(log10(A), col = rev(grDevices::hcl.colors(64, "Blues 3")),
-            main = "log10 of upslope area (pixels)")
+imageschs(DEM,log10(A), col = rev(grDevices::hcl.colors(64, "Blues 3")))
 ```
 
 ## Stream networks
@@ -84,14 +83,13 @@ draws the network colored by a node attribute list.
 
 ```{r stream}
 S <- STREAMobj(FD, threshold = 1000)
-S
 imageschs(DEM, col = "grey90", colorbar = FALSE)
 plotc(S, streamorder(S), add = TRUE, col = "viridis",
       legend_label = "Strahler order")
 ```
 
-Functions such as `streampoi()` give you points of interest. The channel
-heads and the confluences of the network are:
+Functions such as `streampoi()` give you points of interest on the stream 
+network. The channel heads and the confluences of the network are:
 
 ```{r poi}
 sum(streampoi(S, "channelheads"))
