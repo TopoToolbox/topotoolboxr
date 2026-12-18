@@ -79,6 +79,21 @@ library(devtools)
 install_github("TopoToolbox/topotoolboxr", build_vignettes = TRUE)
 library(topotoolboxr)
 ```
+
+You can also install it with [`pak`](https://pak.r-lib.org/). The package
+includes the C library `libtopotoolbox` as a git submodule, and `pak` fetches
+submodules only from `git::` sources, so use the git URL and switch the
+submodule option on. The second option builds the vignette.
+
+```
+options(pkg.git_submodules = TRUE, pkg.build_vignettes = TRUE)
+pak::pak("git::https://github.com/TopoToolbox/topotoolboxr.git")
+library(topotoolboxr)
+```
+The plain reference `pak::pak("TopoToolbox/topotoolboxr")` does not work,
+because it downloads GitHub's source archive, which does not contain
+submodules.
+
 The following code should now work.
 ```
 DEM <- terra::unwrap(srtm_bigtujunga30m_utm11)
