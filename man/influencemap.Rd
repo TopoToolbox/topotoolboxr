@@ -25,6 +25,10 @@ cells that are downstream of at least one of the locations.
 locations: all cells that are downstream of, or identical to, the cells in a
 mask. It is the flow path that material from the locations takes.
 }
+\details{
+\code{fd} can be a D8 or a D-infinity FLOWobj. With D-infinity, the map
+contains every cell that receives any fraction of the flow from a location.
+}
 \examples{
 data(srtm_bigtujunga30m_utm11)
 DEM <- terra::unwrap(srtm_bigtujunga30m_utm11)

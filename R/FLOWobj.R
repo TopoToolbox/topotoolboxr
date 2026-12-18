@@ -22,14 +22,35 @@
 #' True. Hybrid reconstruction is faster but requires additional memory be
 #' allocated for a queue.
 #'
+#' @param method character, optional
+#'
+#' The flow routing method. \code{"d8"} (default) routes the flow of each cell
+#' to its steepest downstream neighbor. \code{"dinf"} uses the D-infinity
+#' method of Tarboton (1997), which splits the flow of a cell between the two
+#' neighbors that enclose the direction of steepest descent. Flats are routed
+#' along the shortest path to their sills.
+#'
 #' @return FLOWobj
 #'
 #' An object containing vectors of source and target pixels for each edge and
 #' an empty SpatRaster storing the spatial information of the original DEM.
+#' A D-infinity FLOWobj (\code{type = "dinf"}) also has the vector
+#' \code{fraction}, the proportion of the flow of the source pixel that is
+#' routed along each edge. It has no \code{direction} grid. A cell can have
+#' several outgoing edges, so functions that need a single downstream
+#' neighbor per cell (\code{STREAMobj}, \code{drainagebasins},
+#' \code{flowdistance}, \code{snap2stream}) do not accept it. \code{flowacc},
+#' \code{dependencemap}, \code{influencemap}, \code{getoutlets} and
+#' \code{removeedgeeffects} do.
 #'
 #' @details
 #' Large intermediate arrays are created during the initialization process,
 #' which could lead to issues when using very large DEMs.
+#'
+#' @references
+#' Tarboton, D. G. (1997). A new method for the determination of flow
+#' directions and upslope areas in grid digital elevation models. Water
+#' Resources Research, 33(2), 309-319.
 #'
 #' @examples
 #'
@@ -37,11 +58,17 @@
 #' DEM <- terra::unwrap(srtm_bigtujunga30m_utm11)
 #' FD <- FLOWobj(DEM)
 #'
+#' # D-infinity flow routing
+#' FDinf <- FLOWobj(DEM, method = "dinf")
+#' FA <- flowacc(FDinf)
+#'
 #' @export
 FLOWobj <- function(dem,
                     bc = NULL,
-                    hybrid = TRUE) {
+                    hybrid = TRUE,
+                    method = c("d8", "dinf")) {
   # Input validation
+  method <- match.arg(method)
   dem <- check_grid(dem, "dem")
 
   # Initial computations
@@ -106,6 +133,10 @@ FLOWobj <- function(dem,
   if (restore_nans) {
     d$z[nans] <- NA
     filled[nans] <- NA
+  }
+
+  if (method == "dinf") {
+    return(.flowobj_dinf(dem, filled, d$dims))
   }
 
   # identifyflats
@@ -181,7 +212,7 @@ FLOWobj <- function(dem,
              target = results$targetR[1:results$edge_countR],
              direction = direction,
              stream = node,
-             #type = , # currently only single flow directions
+             type = "d8",
              raster = dempty)
 
   # Assign class and return FLOWobj
@@ -327,4 +358,88 @@ ezgetnal.FLOWobj <- function(ttobj, k) {
          call. = FALSE)
   }
   as.vector(k)
+}
+
+
+# D-infinity FLOWobj from a DEM whose sinks are filled. `filled` is the filled
+# DEM (row-major vector with NA for missing values), `dims` c(ncols, nrows).
+.flowobj_dinf <- function(dem, filled, dims) {
+  n <- length(filled)
+  z <- as.single(filled)
+
+  # Flow directions (a bitmap, one bit per outgoing edge) and proportions
+  dd <- .C(
+    "wrap_dinf_directions",
+    directionR = integer(n),
+    propR = single(n),
+    as.single(z),
+    as.integer(dims),
+    NAOK = TRUE
+  )
+
+  # Cells without a direction (flats) flow along the shortest path to a sill
+  rr <- .C(
+    "wrap_dinf_flats",
+    rdirectionR = integer(n),
+    as.integer(dd$directionR),
+    as.single(z),
+    as.integer(dims),
+    NAOK = TRUE
+  )
+
+  # The merged bitmap holds all edges
+  edge_count <- sum(.popcount8(bitwOr(dd$directionR, rr$rdirectionR)))
+
+  el <- .C(
+    "wrap_dinf_edgelist",
+    sourceR = integer(edge_count),
+    targetR = integer(edge_count),
+    streamR = integer(n),
+    fractionR = single(edge_count),
+    as.integer(edge_count),
+    as.integer(dd$directionR),
+    as.single(dd$propR),
+    as.integer(rr$rdirectionR),
+    as.integer(dims),
+    NAOK = TRUE
+  )
+
+  node <- dem
+  terra::values(node) <- el$streamR
+  dempty <- terra::rast(nrows = terra::nrow(dem),
+                        ncols = terra::ncol(dem),
+                        ext = terra::ext(dem),
+                        crs = terra::crs(dem),
+                        nlyrs = terra::nlyr(dem))
+
+  fd <- list(source = el$sourceR,
+             target = el$targetR,
+             fraction = as.numeric(el$fractionR),
+             stream = node,
+             type = "dinf",
+             raster = dempty)
+  class(fd) <- "FLOWobj"
+  fd
+}
+
+# Number of set bits of the integers 0..255
+.popcount8 <- function(x) {
+  tab <- vapply(0:255, function(v) sum(bitwAnd(bitwShiftR(v, 0:7), 1L)),
+                numeric(1))
+  tab[x + 1L]
+}
+
+# Is the FLOWobj a multiple flow direction (D-infinity) network?
+.is_dinf <- function(fd) {
+  identical(fd$type, "dinf")
+}
+
+# Stop for flow networks with several downstream neighbors per cell
+.require_single_flow <- function(fd, fname) {
+  if (.is_dinf(fd)) {
+    stop("'", fname, "' needs a single downstream neighbor per cell and does ",
+         "not accept a D-infinity FLOWobj. Use FLOWobj(dem, method = ",
+         "\"d8\").", call. = FALSE)
+  }
+  invisible(fd)
 }

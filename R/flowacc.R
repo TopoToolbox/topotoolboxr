@@ -21,6 +21,11 @@
 #'
 #' A new SpatRaster containing the flow accumulation grid.
 #'
+#' @details
+#' For a D-infinity FLOWobj (\code{FLOWobj(dem, method = "dinf")}), the
+#' weight of each cell is split between its downstream neighbors according to
+#' the flow proportions of the edges.
+#'
 #' @examples
 #'
 #' data(srtm_bigtujunga30m_utm11)
@@ -45,7 +50,7 @@ flowacc <- function(fd, weights = 1.0) {
   result <- .C(
     "wrap_traverse_down_f32_add_mul",
     accR = output, # float
-    fractionR = as.single(rep(1, edge_count)), # float
+    fractionR = as.single(if (.is_dinf(fd)) fd$fraction else rep(1, edge_count)), # float
     sourceR = as.integer(fd$source), # ptrdiff_t
     targetR = as.integer(fd$target), # ptrdiff_t
     edge_countR = as.integer(edge_count), # ptrdiff_t

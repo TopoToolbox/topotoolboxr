@@ -29,6 +29,11 @@ Computes the flow accumulation for a given flow network stored as FLOWobj
 using optional weights. The flow accumulation represents the amount of
 flow each cell receives from its upstream neighbors.
 }
+\details{
+For a D-infinity FLOWobj (\code{FLOWobj(dem, method = "dinf")}), the
+weight of each cell is split between its downstream neighbors according to
+the flow proportions of the edges.
+}
 \examples{
 
 data(srtm_bigtujunga30m_utm11)

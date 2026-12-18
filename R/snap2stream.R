@@ -153,6 +153,7 @@ snap2stream <- function(s, xy, snapto = "all", maxdist = Inf,
     if (!inherits(alongflow, "FLOWobj")) {
       stop("'alongflow' must be a FLOWobj.", call. = FALSE)
     }
+    .require_single_flow(alongflow, "snap2stream")
     if (!validatealignment(alongflow$raster, s$raster)) {
       stop("The STREAMobj and the FLOWobj are not aligned.", call. = FALSE)
     }

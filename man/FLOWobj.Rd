@@ -4,7 +4,7 @@
 \alias{FLOWobj}
 \title{Create instance of a FLOWobj}
 \usage{
-FLOWobj(dem, bc = NULL, hybrid = TRUE)
+FLOWobj(dem, bc = NULL, hybrid = TRUE, method = c("d8", "dinf"))
 }
 \arguments{
 \item{dem}{SpatRaster
@@ -22,12 +22,28 @@ original DEM and values of 0 indicate pixels that should be filled.}
 Should hybrid reconstruction algorithm be used to fill sinks? Defaults to
 True. Hybrid reconstruction is faster but requires additional memory be
 allocated for a queue.}
+
+\item{method}{character, optional
+
+The flow routing method. \code{"d8"} (default) routes the flow of each cell
+to its steepest downstream neighbor. \code{"dinf"} uses the D-infinity
+method of Tarboton (1997), which splits the flow of a cell between the two
+neighbors that enclose the direction of steepest descent. Flats are routed
+along the shortest path to their sills.}
 }
 \value{
 FLOWobj
 
 An object containing vectors of source and target pixels for each edge and
 an empty SpatRaster storing the spatial information of the original DEM.
+A D-infinity FLOWobj (\code{type = "dinf"}) also has the vector
+\code{fraction}, the proportion of the flow of the source pixel that is
+routed along each edge. It has no \code{direction} grid. A cell can have
+several outgoing edges, so functions that need a single downstream
+neighbor per cell (\code{STREAMobj}, \code{drainagebasins},
+\code{flowdistance}, \code{snap2stream}) do not accept it. \code{flowacc},
+\code{dependencemap}, \code{influencemap}, \code{getoutlets} and
+\code{removeedgeeffects} do.
 }
 \description{
 `FLOWobj`is the constructor for the FLOWobj. It takes a SpatRaster from
@@ -45,4 +61,13 @@ data(srtm_bigtujunga30m_utm11)
 DEM <- terra::unwrap(srtm_bigtujunga30m_utm11)
 FD <- FLOWobj(DEM)
 
+# D-infinity flow routing
+FDinf <- FLOWobj(DEM, method = "dinf")
+FA <- flowacc(FDinf)
+
+}
+\references{
+Tarboton, D. G. (1997). A new method for the determination of flow
+directions and upslope areas in grid digital elevation models. Water
+Resources Research, 33(2), 309-319.
 }
