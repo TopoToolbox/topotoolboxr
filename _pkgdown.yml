@@ -23,6 +23,8 @@ reference:
       - hillshade
       - gradient8
       - gradient_secondorder
+      - slope
+      - aspect
       - min_filter
       - max_filter
       - fillsinks

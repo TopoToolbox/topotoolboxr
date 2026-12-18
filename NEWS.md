@@ -10,6 +10,9 @@
   `gradient_secondorder()`, `imageschs()` (a hillshade colored by a second
   grid, in base graphics), `excesstopography()` with the fast marching method
   (`"fmm2d"`) and with lithological layers (`"fmm3d"`).
+* `slope()` (in tangent, degrees, radians, percent or sine) and `aspect()`
+  (compass bearing of the downslope direction, optionally classified) are
+  computed from `gradient_secondorder()`.
 
 ## Flow networks
 
