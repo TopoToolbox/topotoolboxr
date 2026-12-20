@@ -211,7 +211,7 @@ terra::writeRaster(B, "basins.tif")
   `?STREAMobj`, `?snap2stream` and `?knickpointfinder`. `help(package =
   "topotoolboxr")` lists all of them.
 * For terrain analysis on grids see `?hillshade`, `?gradient8`,
-  `?gradient_secondorder`, `?min_filter`, `?fillsinks` and `?excesstopography`
+  `?gradient_secondorder`, `?slope`, `?aspect`, `?min_filter`, `?fillsinks` and `?excesstopography`
   (the part of a topography that is steeper than a threshold slope).
 * The news file, `utils::news(package = "topotoolboxr")`, lists what is new.
 * If you use `topotoolboxr`, please cite the paper that describes
