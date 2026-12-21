@@ -34,6 +34,20 @@
 
 ## Stream networks
 
+* `STREAMobj2list()` divides a network into a list of `STREAMobj`s: by
+  outlets, channelheads, tributaries, reaches of a maximum length, labels or
+  split locations (as `STREAMobj2cell` in MATLAB TopoToolbox). The attributes
+  `nodes` (and `order` for tributaries) give the indices into the node
+  attribute lists. Tributaries here partition the edges of the network.
+* `smooth()` smooths a node attribute list along a `STREAMobj`, by
+  constrained regularization (`K`, `nstribs`, `weights`, `breaks`,
+  `distance`) or a three-point moving average. It is an S3 generic. Other
+  objects go to `stats::smooth()`. The `positive` and `split` options of
+  MATLAB are not implemented. `Matrix` is now imported.
+* `mapfromnal()` maps a node attribute list to the grid: each cell takes the
+  value of the first stream node downstream (D8) or the flow-weighted mean of
+  the stream nodes it drains to (D-infinity).
+
 * New class `STREAMobj` with the nodes of the network in `IXgrid`, the
   cell numbers of the grid that it was derived from. It comes with
   `streampoi()`, `streamorder()`, `subgraph()`, `trunk()`, `chitransform()`,

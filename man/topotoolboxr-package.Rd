@@ -34,7 +34,8 @@ coordinate reference system, see \code{\link{check_grid}}.
 
 \code{\link{FLOWobj}}, \code{\link{flowacc}}, \code{\link{flowdistance}},
 \code{\link{drainagebasins}}, \code{\link{getoutlets}},
-\code{\link{dependencemap}}, \code{\link{influencemap}}
+\code{\link{dependencemap}}, \code{\link{influencemap}},
+\code{\link{mapfromnal}}
 }
 
 \section{Stream networks}{
@@ -44,14 +45,14 @@ coordinate reference system, see \code{\link{check_grid}}.
 \code{\link{subgraph}}, \code{\link{trunk}},
 \code{\link{klargestconncomps}}, \code{\link{plotc}},
 \code{\link{plotdz}}, \code{\link{STREAMobj2SpatVector}},
-\code{\link{STREAMobj2SpatRaster}}
+\code{\link{STREAMobj2SpatRaster}}, \code{\link{STREAMobj2list}}
 }
 
 \section{River profiles}{
 
 \code{\link{imposemin}}, \code{\link{lowerenv}},
 \code{\link{knickpointfinder}}, \code{\link{chitransform}},
-\code{\link{ksn}}, \code{\link{stream_gradient}}
+\code{\link{ksn}}, \code{\link{stream_gradient}}, \code{\link{smooth}}
 }
 
 \section{Citation}{

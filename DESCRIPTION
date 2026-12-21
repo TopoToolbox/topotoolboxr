@@ -16,6 +16,7 @@ License: GPL-3
 Imports: colorspace,
     graphics,
     grDevices,
+    Matrix,
     stats
 Description: An R interface to 'TopoToolbox' <https://github.com/TopoToolbox>, 
     a set of tools for digital terrain analysis and landscape 
