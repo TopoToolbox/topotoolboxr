@@ -1,6 +1,6 @@
 Package: topotoolboxr
 Version: 0.0.1
-Title: R Interface to TopoToolbox
+Title: R Interface to 'TopoToolbox'
 Authors@R: c(
     person("Wolfgang", "Schwanghart", role = c("cre", "aut"),
            email = "w.schwanghart@fu-berlin.de"),
@@ -17,12 +17,15 @@ Imports: colorspace,
     graphics,
     grDevices,
     stats
-Description: An R interface to 'TopoToolbox', a set of tools for digital
-    terrain analysis and landscape evolution modeling. It derives flow
-    directions, flow accumulation, drainage basins and stream networks from
-    digital elevation models, and analyzes river profiles and knickpoints.
-    It builds on the 'libtopotoolbox' C library described in Kearney et al.
-    (2026) <doi:10.5194/esurf-14-865-2026>.
+Description: An R interface to 'TopoToolbox' <https://github.com/TopoToolbox>, 
+    a set of tools for digital terrain analysis and landscape 
+    evolution modeling. It derives flow directions, flow accumulation, 
+    drainage basins and stream networks from digital elevation models, 
+    and analyzes river profiles and knickpoints.
+    It builds on the 'libtopotoolbox' C library 
+    <https://github.com/TopoToolbox/libtopotoolbox>
+    described here 
+    <doi:10.5194/esurf-14-865-2026>.
 Encoding: UTF-8
 LazyData: true
 LazyDataCompression: xz

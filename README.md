@@ -9,13 +9,13 @@
 `topotoolboxr` is an R-package for the analysis of
 digital elevation models (DEMs). It is intended to
 provide similar functionalities as the MATLAB version
-[TopoToolbox 3](http://github.com/TopoToolbox/topotoolbox3) and the Python version [pytopotoolbox](http://github.com/TopoToolbox/pytopotoolbox).
+[TopoToolbox 3](https://github.com/TopoToolbox/topotoolbox3) and the Python version [pytopotoolbox](https://github.com/TopoToolbox/pytopotoolbox).
 
 # Reference
 
 `topotoolboxr` relies on the [libtopotoolbox](https://topotoolbox.github.io/libtopotoolbox/) C-library. If you use this software in your work, please cite the accompanying paper:
 
-Kearney, W.S., Aarnau, G., Bringezu, T., Dietze, M., Gailleton, B., Lamprecht, A.-L., Lenz, K., Ott, R., Scherler, D., Steer, P., Schwanghart, W. (2026): TopoToolbox 3, a laboratory for quantitative geomorphology, **Earth Surface Dynamics**, 14, 865–885. DOI: [10.5194/esurf-14-865-2026](http://dx.doi.org/10.5194/esurf-14-865-2026)
+Kearney, W.S., Aarnau, G., Bringezu, T., Dietze, M., Gailleton, B., Lamprecht, A.-L., Lenz, K., Ott, R., Scherler, D., Steer, P., Schwanghart, W. (2026): TopoToolbox 3, a laboratory for quantitative geomorphology, **Earth Surface Dynamics**, 14, 865–885. DOI: [10.5194/esurf-14-865-2026](https://dx.doi.org/10.5194/esurf-14-865-2026)
 
 # Quick start
 
