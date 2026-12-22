@@ -32,7 +32,8 @@
 #' \code{\link{subgraph}}, \code{\link{trunk}},
 #' \code{\link{klargestconncomps}}, \code{\link{plotc}},
 #' \code{\link{plotdz}}, \code{\link{STREAMobj2SpatVector}},
-#' \code{\link{STREAMobj2SpatRaster}}, \code{\link{STREAMobj2list}}
+#' \code{\link{STREAMobj2SpatRaster}}, \code{\link{STREAMobj2list}},
+#' \code{\link{modify}}, \code{\link{nal_selectors}}, \code{\link{tribdir}}
 #'
 #' @section River profiles:
 #' \code{\link{imposemin}}, \code{\link{lowerenv}},

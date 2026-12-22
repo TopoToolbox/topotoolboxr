@@ -13,7 +13,9 @@ The flow network, a D8 or a D-infinity FLOWobj.}
 
 \item{s}{STREAMobj
 
-A stream network that was derived from \code{fd}.}
+A stream network on the grid of \code{fd}, usually derived from it. A
+stream network is derived from a D8 FLOWobj. It can be combined with a
+D-infinity FLOWobj of the same grid.}
 
 \item{nal}{numeric or SpatRaster
 

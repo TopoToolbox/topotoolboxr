@@ -17,7 +17,9 @@ smooth(x, ...)
   nstribs = TRUE,
   weights = NULL,
   breaks = NULL,
-  distance = NULL
+  distance = NULL,
+  transform = c("none", "log"),
+  offset = 0
 )
 
 \method{smooth}{default}(x, ...)
@@ -69,6 +71,23 @@ the locations of knickpoints.}
 Only for \code{"regularization"}. A node-attribute list with the distance
 along the stream network, if it is not the flow distance
 \code{stream_distance(x)} to the outlet.}
+
+\item{transform}{character, optional
+
+\code{"none"} (default) or \code{"log"}. With \code{"log"}, the logarithm
+of \code{z + offset} is smoothed and the result is transformed back, so
+that the smoothed values are always greater than \code{-offset}. This is
+meant for quantities that cannot be negative and change multiplicatively,
+like the channel steepness \code{\link{ksn}}. Stiffness and fidelity then
+refer to relative changes, so \code{K} needs to be tuned again. The result
+is a geometric (median-like) smooth, not an arithmetic one. Values with
+\code{z + offset <= 0} are treated as missing, with a warning.}
+
+\item{offset}{numeric, optional
+
+A constant added to \code{z} before the logarithm is taken and subtracted
+after the back transformation. Default is \code{0}. Only used if
+\code{transform = "log"}.}
 }
 \value{
 numeric

@@ -25,7 +25,9 @@
 #'   nstribs = TRUE,
 #'   weights = NULL,
 #'   breaks = NULL,
-#'   distance = NULL
+#'   distance = NULL,
+#'   transform = c("none", "log"),
+#'   offset = 0
 #' )
 #'
 #' \method{smooth}{default}(x, ...)
@@ -77,6 +79,23 @@
 #' along the stream network, if it is not the flow distance
 #' \code{stream_distance(x)} to the outlet.
 #'
+#' @param transform character, optional
+#'
+#' \code{"none"} (default) or \code{"log"}. With \code{"log"}, the logarithm
+#' of \code{z + offset} is smoothed and the result is transformed back, so
+#' that the smoothed values are always greater than \code{-offset}. This is
+#' meant for quantities that cannot be negative and change multiplicatively,
+#' like the channel steepness \code{\link{ksn}}. Stiffness and fidelity then
+#' refer to relative changes, so \code{K} needs to be tuned again. The result
+#' is a geometric (median-like) smooth, not an arithmetic one. Values with
+#' \code{z + offset <= 0} are treated as missing, with a warning.
+#'
+#' @param offset numeric, optional
+#'
+#' A constant added to \code{z} before the logarithm is taken and subtracted
+#' after the back transformation. Default is \code{0}. Only used if
+#' \code{transform = "log"}.
+#'
 #' @return numeric
 #'
 #' A node-attribute list with the smoothed values.
@@ -122,7 +141,8 @@ smooth.default <- function(x, ...) {
 smooth.STREAMobj <- function(x, z, ..., K = 10,
                              method = c("regularization", "movmean"),
                              nstribs = TRUE, weights = NULL, breaks = NULL,
-                             distance = NULL) {
+                             distance = NULL, transform = c("none", "log"),
+                             offset = 0) {
   if (...length() > 0) {
     stop("Unused argument(s). The arguments after 'z' must be named.",
          call. = FALSE)
@@ -137,7 +157,26 @@ smooth.STREAMobj <- function(x, z, ..., K = 10,
   if (!(is.logical(nstribs) && length(nstribs) == 1 && !is.na(nstribs))) {
     stop("'nstribs' must be TRUE or FALSE.", call. = FALSE)
   }
+  transform <- match.arg(transform)
   z <- as.numeric(ezgetnal(x, z))
+  if (transform == "log") {
+    if (!(is.numeric(offset) && length(offset) == 1 && is.finite(offset))) {
+      stop("'offset' must be a single number.", call. = FALSE)
+    }
+    zz <- z + offset
+    bad <- !is.na(zz) & zz <= 0
+    if (any(bad)) {
+      warning(sum(bad), " values are not greater than -offset. They are ",
+              "treated as missing.", call. = FALSE)
+      zz[bad] <- NA
+    }
+    return(exp(.smooth_nal(x, log(zz), K, method, nstribs, weights, breaks,
+                           distance)) - offset)
+  }
+  .smooth_nal(x, z, K, method, nstribs, weights, breaks, distance)
+}
+
+.smooth_nal <- function(x, z, K, method, nstribs, weights, breaks, distance) {
   nr <- length(z)
   src <- x$source + 1L
   tgt <- x$target + 1L

@@ -76,6 +76,9 @@ reference:
       - STREAMobj2SpatRaster
       - STREAMobj2XY
       - STREAMobj2list
+      - modify
+      - starts_with("nal_")
+      - tribdir
       - plot.STREAMobj
       - plotc
   - title: River profiles

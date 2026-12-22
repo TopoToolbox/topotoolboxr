@@ -221,3 +221,45 @@ test_that("arguments are checked", {
   # tiny networks are returned as they are
   expect_equal(smooth(make_path(2), c(1, 2)), c(1, 2))
 })
+
+test_that("the log transform keeps values positive and preserves exponentials", {
+  n <- 20
+  s <- make_path(n)
+  d <- stream_distance(s)
+  # a profile that is linear in the logarithm is not changed
+  z <- exp(1 + 0.01 * d)
+  for (K in c(0.1, 10, 100)) {
+    expect_equal(smooth(s, z, K = K, transform = "log"), z, tolerance = 1e-6)
+  }
+  # it is the logarithm that is smoothed
+  set.seed(8)
+  zn <- exp(rnorm(n, 0, 1))
+  expect_equal(smooth(s, zn, transform = "log"),
+               exp(smooth(s, log(zn))), tolerance = 1e-9)
+  # an offset is added and removed again
+  zo <- zn - 1.5 # some values are negative, all are greater than -2
+  expect_equal(smooth(s, zo, transform = "log", offset = 2),
+               exp(smooth(s, log(zo + 2))) - 2, tolerance = 1e-9)
+  # a spike next to values close to zero undershoots without the transform
+  zs <- rep(0.05, n)
+  zs[10] <- 5
+  expect_lt(min(smooth(s, zs, K = 5)), 0)
+  expect_gt(min(smooth(s, zs, K = 5, transform = "log")), 0)
+  # also with movmean
+  expect_gt(min(smooth(s, zs, method = "movmean", transform = "log")), 0)
+})
+
+test_that("values that cannot be logged are treated as missing", {
+  n <- 12
+  s <- make_path(n)
+  d <- stream_distance(s)
+  z <- exp(1 + 0.01 * d)
+  z[5] <- 0
+  expect_warning(zs <- smooth(s, z, transform = "log"), "treated as missing")
+  expect_equal(zs, exp(1 + 0.01 * d), tolerance = 1e-6)
+  z[6] <- -3
+  expect_warning(smooth(s, z, transform = "log"), "2 values")
+  expect_error(smooth(s, exp(d / 100), transform = "log", offset = "a"),
+               "single number")
+  expect_error(smooth(s, exp(d / 100), transform = "sqrt"), "should be one of")
+})
