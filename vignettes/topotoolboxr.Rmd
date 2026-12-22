@@ -213,6 +213,8 @@ terra::writeRaster(B, "basins.tif")
 * For terrain analysis on grids see `?hillshade`, `?gradient8`,
   `?gradient_secondorder`, `?slope`, `?aspect`, `?min_filter`, `?fillsinks` and `?excesstopography`
   (the part of a topography that is steeper than a threshold slope).
+* `vignette("stream-networks")` shows how to select parts of a stream network,
+  divide it into a list and smooth profiles and node attributes along it.
 * The news file, `utils::news(package = "topotoolboxr")`, lists what is new.
 * If you use `topotoolboxr`, please cite the paper that describes
   `libtopotoolbox`: Kearney et al. (2026), *TopoToolbox 3, a laboratory for

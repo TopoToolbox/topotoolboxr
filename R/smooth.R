@@ -272,7 +272,9 @@ smooth.STREAMobj <- function(x, z, ..., K = 10,
     as.numeric(Matrix::solve(Matrix::crossprod(C), Matrix::crossprod(C, b))),
     error = function(e) {
       stop("The smoothing problem is singular: parts of the network have no ",
-           "values to fit.", call. = FALSE)
+           "values to fit. With transform = \"log\", values that are not ",
+           "greater than -offset count as missing, so try a larger 'offset'.",
+           call. = FALSE)
     }
   )
   zs

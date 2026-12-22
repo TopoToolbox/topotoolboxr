@@ -32,6 +32,9 @@
   `STREAMobj` or a stream order), `getoutlets()`, `dependencemap()`,
   `influencemap()` and `flowdistance()`.
 
+* A second vignette, `vignette("stream-networks")`, shows how to select, divide
+  and smooth stream networks.
+
 ## Stream networks
 
 * `STREAMobj2list()` divides a network into a list of `STREAMobj`s: by

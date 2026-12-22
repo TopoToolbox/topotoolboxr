@@ -1,0 +1,255 @@
+---
+title: "Selecting, splitting and smoothing stream networks"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Selecting, splitting and smoothing stream networks}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 6.5,
+  fig.height = 4.8,
+  dpi = 72,
+  out.width = "100%"
+)
+set.seed(1)
+```
+
+A `STREAMobj` is a graph. Its nodes are cells of a grid, its edges point
+downstream. This vignette shows how to cut a network down to the parts that you
+are interested in, how to divide it into a list of smaller networks, and how to
+smooth node attributes along it. It uses the same data as
+`vignette("topotoolboxr")`.
+
+```{r setup-data}
+library(topotoolboxr)
+DEM <- terra::unwrap(srtm_bigtujunga30m_utm11)
+FD  <- FLOWobj(DEM)
+A   <- flowacc(FD)
+S   <- STREAMobj(FD, threshold = 1000)
+S
+```
+
+A small helper draws a network on top of the grey hillshade, so that the
+following maps stay short.
+
+```{r helper}
+base_map <- function() imageschs(DEM, col = "grey90", colorbar = FALSE)
+```
+
+## Select nodes, then cut
+
+Modifying a network always has two steps. First, you describe the nodes that you
+want to keep as a *logical node attribute list*: a vector with one `TRUE` or
+`FALSE` for each node. All functions that start with `nal_` return such a list.
+Second, `modify()` cuts the network at these nodes. It keeps the nodes that are
+`TRUE` and the edges between them.
+
+Streams of Strahler order three or higher are:
+
+```{r order}
+S3 <- modify(S, nal_streamorder(S, 3, ">="))
+base_map()
+plot(S, add = TRUE, col = "grey60")
+plot(S3, add = TRUE, col = "firebrick", lwd = 2)
+```
+
+Because the selectors return plain logical vectors, you combine them with `&`,
+`|` and `!`. Here are the parts of the network that drain at least 5 km, and
+that have a stream order of two or more:
+
+```{r combine}
+sel <- nal_streamorder(S, 2, ">=") &
+  nal_distance(S, lower = 5000, kind = "max_from_ch")
+sum(sel)
+```
+
+`nal_distance()` replaces three options of the MATLAB function `modify`. By
+default it measures the distance from the outlet. With `kind = "max_from_ch"`
+or `"min_from_ch"` it measures the distance from the channelheads instead, with
+the longest or the shortest flow path. Lower and upper limits are inclusive.
+Cutting everything within 1 km of the channelheads shrinks the network from its
+top:
+
+```{r shrink}
+S_short <- modify(S, nal_distance(S, lower = 1000, kind = "max_from_ch"))
+c(before = length(S$IXgrid), after = length(S_short$IXgrid))
+```
+
+The other selectors work along the flow direction. `nal_upstream_of()` and
+`nal_downstream_of()` select the nodes upstream or downstream of nodes, which
+can be given as cell numbers, as a logical node attribute list or as a logical
+grid. `nal_clip()` keeps what is inside a polygon, which can be a two-column
+matrix with x and y, a `SpatVector` or a mask. The clipped network below is the
+part of the network in the western half of the DEM:
+
+```{r clip}
+e <- as.vector(terra::ext(DEM))
+half <- cbind(c(e[1], mean(e[1:2]), mean(e[1:2]), e[1]),
+              c(e[3], e[3], e[4], e[4]))
+S_west <- modify(S, nal_clip(S, half))
+base_map()
+plot(S, add = TRUE, col = "grey60")
+plot(S_west, add = TRUE, col = "steelblue", lwd = 2)
+```
+
+## Tributaries
+
+`trunk()` returns the longest stream of a network. `nal_tributary_to()` selects
+the streams that flow into another stream or network. By default, it includes
+the nodes of the trunk that receive the tributaries, so the tributaries are
+connected to it. Set `include_receiving = FALSE` to leave them out. `side`
+restricts the tributaries to those that join from the left or the right of the
+trunk, seen in downstream direction.
+
+```{r tributaries}
+S1 <- klargestconncomps(S, 1)
+Tr <- trunk(S1)
+left  <- modify(S1, nal_tributary_to(S1, Tr, side = "left"))
+right <- modify(S1, nal_tributary_to(S1, Tr, side = "right"))
+base_map()
+plot(S1, add = TRUE, col = "grey60")
+plot(left, add = TRUE, col = "orange", lwd = 2)
+plot(right, add = TRUE, col = "purple", lwd = 2)
+plot(Tr, add = TRUE, col = "black", lwd = 3)
+```
+
+`tribdir()` is the function behind the sides. It returns `1` for each stream
+that enters its confluence from the right, `-1` for the left, and `0` where the
+direction is not defined, such as for the trunk.
+
+```{r tribdir}
+table(tribdir(S1))
+```
+
+## Keep your attributes
+
+`modify()` returns a new `STREAMobj` with the attribute `nodes`. It holds the
+positions of the kept nodes in the old network, so you carry node attribute
+lists over by indexing:
+
+```{r nodes}
+z  <- ezgetnal(S, DEM)
+S2 <- modify(S, nal_streamorder(S, 2, ">="))
+z2 <- z[attr(S2, "nodes")]
+identical(z2, ezgetnal(S2, DEM))
+```
+
+## Divide a network into a list
+
+`STREAMobj2list()` is the counterpart of `modify()`: it does not drop nodes, but
+distributes them to several networks. It follows `STREAMobj2cell` in MATLAB. The
+argument `ref` tells how to divide the network:
+
+* `"outlets"`: one network for each drainage basin. With `n`, you get the `n`
+  largest.
+* `"channelheads"`: one stream from each channelhead to the outlet.
+* `"tributaries"`: the trunk and its tributaries, until they join a longer
+  stream. The attribute `order` gives the order of each tributary (1 is the trunk, 2 are
+  its tributaries, and so on).
+* `"segments"`: reaches that end at confluences or have a maximum length.
+* `"labels"` and `"split"`: groups from node labels, or cut at locations.
+
+```{r list}
+trib <- STREAMobj2list(S1, "tributaries")
+length(trib)
+table(attr(trib, "order"))
+```
+
+The result is a plain list, so the usual tools work with it. Here, each
+tributary of the largest network is colored by its order:
+
+```{r list-map}
+ord <- attr(trib, "order")
+cols <- grDevices::hcl.colors(max(ord), "Zissou 1")
+base_map()
+for (k in rev(seq_along(trib))) {
+  plot(trib[[k]], add = TRUE, col = cols[ord[k]], lwd = 3 - min(ord[k], 2) / 2)
+}
+```
+
+The attribute `nodes` gives the positions of the nodes of each network in `S1`.
+With it, you can draw the tributaries of the trunk on top of the profiles of the
+whole network, with distances from the outlet of `S1`:
+
+```{r list-profiles}
+d <- stream_distance(S1)
+plotdz(S1, DEM, col = "grey85", dunit = "km")
+for (k in which(ord == 2)) {
+  plotdz(trib[[k]], DEM, distance = d[attr(trib, "nodes")[[k]]], add = TRUE,
+         col = "firebrick", dunit = "km")
+}
+plotdz(trib[[1]], DEM, add = TRUE, col = "black", dunit = "km")
+```
+
+## Smooth along the network
+
+DEM elevations scatter around the real river profile. `smooth()` finds a
+profile with a smaller curvature by a regularized least-squares fit along the
+network. The stiffness `K` controls how much the profile is smoothed. The plot shows
+the trunk of the largest network. The
+penalty is relaxed at the confluences of short tributaries (`nstribs = TRUE`),
+and you can add `weights` or points where the profile may have a kink
+(`breaks`).
+
+```{r smooth}
+zs <- smooth(S1, DEM, K = 100)
+# the profile of the trunk: raw and smoothed, using the node indices
+i <- match(Tr$IXgrid, S1$IXgrid)
+plotdz(Tr, DEM, col = "grey60", dunit = "km")
+plotdz(Tr, zs[i], add = TRUE, col = "black", dunit = "km")
+```
+
+`smooth()` is also an S3 generic, so it still does what `stats::smooth()` does
+for anything that is not a `STREAMobj`.
+
+Smoothing can also be applied to derived quantities, like the channel steepness
+`ksn()`. This quantity cannot be negative and varies by factors, not by
+constant steps. `transform = "log"` smooths the logarithm and transforms the
+result back, which keeps the values positive. The stiffness then applies to
+relative changes, so `K` needs to be tuned again.
+
+A logarithm is not defined for zero, and `ksn()` returns zero where the gradient
+is zero. Here, the profile gets a minimum slope first, so that only the outlet
+has no gradient, and we treat it as missing. Missing values are interpolated.
+The result is a geometric smooth: where the data scatter strongly, it is lower
+than an arithmetic one. (The argument `offset` is added before the logarithm and subtracted afterwards,
+and is another way to deal with zeros.)
+
+```{r smooth-ksn}
+Z  <- imposemin(S1, DEM, minimum_slope = 0.0005)
+k  <- ksn(S1, Z, A)
+k[k <= 0] <- NA
+ks <- smooth(S1, k, K = 2, transform = "log")
+range(ks)
+op <- par(mfrow = c(1, 2))
+plotc(S1, k, zlim = c(0, 150), lwd = 2, legend_label = "ksn")
+plotc(S1, ks, zlim = c(0, 150), lwd = 2, legend_label = "ksn smoothed")
+par(op)
+```
+
+## Back to the grid
+
+`mapfromnal()` maps a node attribute list back to the grid. Each cell gets the
+value of the node that it drains to. Together with `smooth()`, you can show the
+smoothed steepness in the whole catchment:
+
+```{r mapfromnal}
+K_grid <- mapfromnal(FD, S1, ks)
+imageschs(DEM, K_grid, col = "viridis", clim = c(0, 150),
+          colorbar_label = "ksn smoothed")
+```
+
+Cells that do not drain to the network stay empty (`NA`). With a
+D-infinity flow network (`FLOWobj(DEM, method = "dinf")`), a cell receives the
+average of the nodes that it drains to, weighted by the flow fractions.
+
+## Where to go next
+
+* `?nal_selectors` lists all selectors with their arguments.
+* `?modify`, `?STREAMobj2list` and `?smooth` describe the three main functions.
+* `vignette("topotoolboxr")` gives the overview of the package.
