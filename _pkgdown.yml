@@ -14,6 +14,7 @@ articles:
     navbar: ~
     contents:
       - topotoolboxr
+      - stream-networks
 
 reference:
   - title: Grids
@@ -49,6 +50,7 @@ reference:
       - getoutlets
       - dependencemap
       - influencemap
+      - mapfromnal
       - removeedgeeffects
       - flow_routing_d8_carve
       - flow_routing_d8_edgelist
@@ -74,6 +76,10 @@ reference:
       - STREAMobj2SpatVector
       - STREAMobj2SpatRaster
       - STREAMobj2XY
+      - STREAMobj2list
+      - modify
+      - starts_with("nal_")
+      - tribdir
       - plot.STREAMobj
       - plotc
   - title: River profiles
@@ -85,6 +91,7 @@ reference:
       - chitransform
       - ksn
       - stream_gradient
+      - smooth
   - title: Node attribute lists and indices
     contents:
       - starts_with("ezgetnal")

@@ -23,7 +23,8 @@
 #' @section Flow networks:
 #' \code{\link{FLOWobj}}, \code{\link{flowacc}}, \code{\link{flowdistance}},
 #' \code{\link{drainagebasins}}, \code{\link{getoutlets}},
-#' \code{\link{dependencemap}}, \code{\link{influencemap}}
+#' \code{\link{dependencemap}}, \code{\link{influencemap}},
+#' \code{\link{mapfromnal}}
 #'
 #' @section Stream networks:
 #' \code{\link{STREAMobj}}, \code{\link{streampoi}},
@@ -31,12 +32,13 @@
 #' \code{\link{subgraph}}, \code{\link{trunk}},
 #' \code{\link{klargestconncomps}}, \code{\link{plotc}},
 #' \code{\link{plotdz}}, \code{\link{STREAMobj2SpatVector}},
-#' \code{\link{STREAMobj2SpatRaster}}
+#' \code{\link{STREAMobj2SpatRaster}}, \code{\link{STREAMobj2list}},
+#' \code{\link{modify}}, \code{\link{nal_selectors}}, \code{\link{tribdir}}
 #'
 #' @section River profiles:
 #' \code{\link{imposemin}}, \code{\link{lowerenv}},
 #' \code{\link{knickpointfinder}}, \code{\link{chitransform}},
-#' \code{\link{ksn}}, \code{\link{stream_gradient}}
+#' \code{\link{ksn}}, \code{\link{stream_gradient}}, \code{\link{smooth}}
 #'
 #' @section Citation:
 #' If you use this package, please cite Kearney et al. (2026), see

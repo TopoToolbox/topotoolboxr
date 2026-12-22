@@ -32,7 +32,34 @@
   `STREAMobj` or a stream order), `getoutlets()`, `dependencemap()`,
   `influencemap()` and `flowdistance()`.
 
+* A second vignette, `vignette("stream-networks")`, shows how to select, divide
+  and smooth stream networks.
+
 ## Stream networks
+
+* `STREAMobj2list()` divides a network into a list of `STREAMobj`s: by
+  outlets, channelheads, tributaries, reaches of a maximum length, labels or
+  split locations (as `STREAMobj2cell` in MATLAB TopoToolbox). The attributes
+  `nodes` (and `order` for tributaries) give the indices into the node
+  attribute lists. Tributaries here partition the edges of the network.
+* `modify()` cuts a network at the nodes of a logical node attribute list and
+  returns the node indices in the attribute `nodes`. The criteria of
+  MATLAB `modify` are separate functions that return such lists and can be
+  combined with `&`, `|` and `!`: `nal_streamorder()`, `nal_distance()`
+  (outlet or channelheads), `nal_upstream_of()`, `nal_downstream_of()`,
+  `nal_tributary_to()` (any, left or right tributaries; with or without the
+  receiving nodes), `nal_clip()` (polygon matrix, `SpatVector` or mask),
+  `nal_in_stream()` and `nal_conncomps()`. `tribdir()` gives the side from
+  which streams enter confluences. Interactive selection is not available.
+* `smooth()` smooths a node attribute list along a `STREAMobj`, by
+  constrained regularization (`K`, `nstribs`, `weights`, `breaks`,
+  `distance`) or a three-point moving average. It is an S3 generic. Other
+  objects go to `stats::smooth()`. `transform = "log"` smooths the logarithm, for quantities such as `ksn`
+  that cannot be negative. The `positive` and `split` options of
+  MATLAB are not implemented. `Matrix` is now imported.
+* `mapfromnal()` maps a node attribute list to the grid: each cell takes the
+  value of the first stream node downstream (D8) or the flow-weighted mean of
+  the stream nodes it drains to (D-infinity).
 
 * New class `STREAMobj` with the nodes of the network in `IXgrid`, the
   cell numbers of the grid that it was derived from. It comes with
