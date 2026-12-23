@@ -110,6 +110,14 @@ test_that("segments and grids of a hand-made network are correct", {
   expect_equal(unname(xy[[2]]), cbind(c(35, 25), c(45, 35)))
   xy <- STREAMobj2XY(s, list(1:5, 5:1))
   expect_equal(unname(xy[[1]]), cbind(c(1, 3, 4, 5), c(5, 3, 2, 1)))
+  # matrices and data frames with two columns work as well
+  xy2 <- STREAMobj2XY(s, cbind(1:5, 5:1))
+  expect_equal(xy2, xy)
+  expect_equal(STREAMobj2XY(s, data.frame(a = 1:5, b = 5:1)), xy)
+  # a single node attribute list is an error, and not a list of scalars
+  expect_error(STREAMobj2XY(s, c(10, 20, 30, 40, 50)), "list of two")
+  expect_error(STREAMobj2XY(s, list(1:5)), "list of two")
+  expect_error(STREAMobj2XY(s, list(1:5, 5:1, 1:5)), "list of two")
 
   mask <- terra::as.matrix(STREAMobj2SpatRaster(s), wide = TRUE)
   expect_equal(dim(mask), c(5, 6))
