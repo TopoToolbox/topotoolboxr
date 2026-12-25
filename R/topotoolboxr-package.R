@@ -38,7 +38,8 @@
 #' @section River profiles:
 #' \code{\link{imposemin}}, \code{\link{lowerenv}},
 #' \code{\link{knickpointfinder}}, \code{\link{chitransform}},
-#' \code{\link{ksn}}, \code{\link{stream_gradient}}, \code{\link{smooth}}
+#' \code{\link{ksn}}, \code{\link{stream_gradient}}, \code{\link{smooth}},
+#' \code{\link{zerobaselevel}}
 #'
 #' @section Citation:
 #' If you use this package, please cite Kearney et al. (2026), see

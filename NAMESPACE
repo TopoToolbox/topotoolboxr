@@ -92,6 +92,7 @@ export(unravel_index)
 export(upstreamto)
 export(validatealignment)
 export(vertdistance2stream)
+export(zerobaselevel)
 importFrom(colorspace,sequential_hcl)
 importFrom(terra,
   aggregate,

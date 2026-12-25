@@ -92,6 +92,7 @@ reference:
       - chitransform
       - ksn
       - stream_gradient
+      - zerobaselevel
       - smooth
   - title: Node attribute lists and indices
     contents:

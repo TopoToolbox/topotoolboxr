@@ -51,6 +51,8 @@
   receiving nodes), `nal_clip()` (polygon matrix, `SpatVector` or mask),
   `nal_in_stream()` and `nal_conncomps()`. `tribdir()` gives the side from
   which streams enter confluences. Interactive selection is not available.
+* `zerobaselevel()` returns elevations relative to the outlet of each network;
+  the base levels are in the attribute `base`.
 * `smooth()` smooths a node attribute list along a `STREAMobj`, by
   constrained regularization (`K`, `nstribs`, `weights`, `breaks`,
   `distance`) or a three-point moving average. It is an S3 generic. Other
