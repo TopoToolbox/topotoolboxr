@@ -35,7 +35,7 @@ coordinate reference system, see \code{\link{check_grid}}.
 \code{\link{FLOWobj}}, \code{\link{flowacc}}, \code{\link{flowdistance}},
 \code{\link{drainagebasins}}, \code{\link{getoutlets}},
 \code{\link{dependencemap}}, \code{\link{influencemap}},
-\code{\link{mapfromnal}}
+\code{\link{mapfromnal}}, \code{\link{vertdistance2stream}}
 }
 
 \section{Stream networks}{

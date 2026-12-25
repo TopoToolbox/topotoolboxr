@@ -9,10 +9,13 @@ STREAMobj2XY(s, data = NULL)
 \arguments{
 \item{s}{STREAMobj}
 
-\item{data}{list of two vectors, optional
+\item{data}{list of two node attribute lists, optional
 
-Two node attribute lists that are used as x and y coordinates, instead of
-the geographic coordinates of the nodes.}
+A list \code{list(x, y)} of two node attribute lists (or a matrix or data
+frame with two columns) that are used as x and y coordinates, instead of the
+geographic coordinates of the nodes. A single node attribute list is not
+accepted, because it has no meaning as coordinates: to plot it against the
+distance, use \code{list(stream_distance(s), z)}, see \code{\link{plotdz}}.}
 }
 \value{
 list
@@ -25,4 +28,14 @@ returns their coordinates. Every segment starts at a channel head and
 follows the flow downstream until it reaches an outlet or a pixel that is
 already part of another segment, which it includes. Segments therefore join
 at confluences, and there is one segment per channel head.
+}
+\examples{
+data(srtm_bigtujunga30m_utm11)
+DEM <- terra::unwrap(srtm_bigtujunga30m_utm11)
+S <- STREAMobj(FLOWobj(DEM), threshold = 1000)
+# map coordinates
+xy <- STREAMobj2XY(S)
+# distance from the outlet and elevation
+dz <- STREAMobj2XY(S, list(stream_distance(S), ezgetnal(S, DEM)))
+
 }
