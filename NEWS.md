@@ -57,6 +57,11 @@
   objects go to `stats::smooth()`. `transform = "log"` smooths the logarithm, for quantities such as `ksn`
   that cannot be negative. The `positive` and `split` options of
   MATLAB are not implemented. `Matrix` is now imported.
+* `vertdistance2stream()` (height above nearest drainage, HAND) gives the height of each cell above
+  the nearest stream cell along its flow path (height above nearest drainage).
+  With a D-infinity FLOWobj it is the fuzzy version (`fHAND` in MATLAB): the
+  stream elevation is averaged with the flow fractions. Cells that do not
+  drain to the network are `NA`, where MATLAB returns `Inf`.
 * `mapfromnal()` maps a node attribute list to the grid: each cell takes the
   value of the first stream node downstream (D8) or the flow-weighted mean of
   the stream nodes it drains to (D-infinity).

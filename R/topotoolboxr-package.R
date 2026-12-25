@@ -24,7 +24,7 @@
 #' \code{\link{FLOWobj}}, \code{\link{flowacc}}, \code{\link{flowdistance}},
 #' \code{\link{drainagebasins}}, \code{\link{getoutlets}},
 #' \code{\link{dependencemap}}, \code{\link{influencemap}},
-#' \code{\link{mapfromnal}}
+#' \code{\link{mapfromnal}}, \code{\link{vertdistance2stream}}
 #'
 #' @section Stream networks:
 #' \code{\link{STREAMobj}}, \code{\link{streampoi}},

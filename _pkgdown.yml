@@ -51,6 +51,7 @@ reference:
       - dependencemap
       - influencemap
       - mapfromnal
+      - vertdistance2stream
       - removeedgeeffects
       - flow_routing_d8_carve
       - flow_routing_d8_edgelist
