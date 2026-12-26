@@ -2,20 +2,41 @@
 #'
 #' @description
 #' \code{get_gem15} downloads elevation data from GEM-15, Google's near-global
-#' elevation models with a cell size of 15 m, for an extent given in longitude
-#' and latitude. The result can be used directly with the functions in
-#' topotoolboxr. The function requires an internet connection, but no account
-#' and no API key.
+#' elevation models with a cell size of 15 m. The extent is given by limits in
+#' longitude and latitude, or derived from a spatial object. The result can be
+#' used directly with the functions in topotoolboxr. The function requires an
+#' internet connection, but no account and no API key.
 #'
-#' @param xmin,xmax numeric
+#' @param x SpatRaster, SpatVector or SpatExtent, optional
+#'
+#' Object from which the extent is derived:
+#' \itemize{
+#'   \item \code{SpatRaster}: the extent of the grid,
+#'   \item \code{SpatVector}: the bounding box of all geometries,
+#'   \item \code{SpatExtent}: the extent itself, which must be in longitude and
+#'   latitude, because a \code{SpatExtent} has no coordinate reference system.
+#' }
+#' Grids and vector data in other coordinate reference systems are projected to
+#' longitude and latitude. Packed objects, such as the example data set
+#' \code{srtm_bigtujunga30m_utm11}, are unwrapped. If \code{x} is given,
+#' \code{xmin}, \code{xmax}, \code{ymin} and \code{ymax} must not be used.
+#'
+#' @param xmin,xmax numeric, optional
 #'
 #' Western and eastern limit of the extent (longitude in decimal degrees,
-#' WGS 84).
+#' WGS 84). Required, together with \code{ymin} and \code{ymax}, if \code{x} is
+#' not given.
 #'
-#' @param ymin,ymax numeric
+#' @param ymin,ymax numeric, optional
 #'
 #' Southern and northern limit of the extent (latitude in decimal degrees,
 #' WGS 84).
+#'
+#' @param buffer numeric, optional
+#'
+#' Distance in decimal degrees by which the extent is enlarged on all sides.
+#' Defaults to 0. One degree of latitude is about 111 km. One degree of
+#' longitude is shorter by the cosine of the latitude.
 #'
 #' @param layer character, optional
 #'
@@ -59,6 +80,11 @@
 #' warning is issued for each tile that does not exist or cannot be read.
 #' Extents that cross the 180 degree meridian are not supported.
 #'
+#' The extent is a rectangle in longitude and latitude. If it is derived from a
+#' projected grid, it encloses the grid completely and is slightly larger. Use
+#' \code{terra::project(DEM, x)} to obtain elevations with the geometry of the
+#' grid \code{x}.
+#'
 #' Google labels the data as experimental. They are licensed under CC BY 4.0
 #' and require the attribution "This dataset is produced by Google".
 #'
@@ -79,10 +105,19 @@
 #' FD <- FLOWobj(DEM)
 #' S <- STREAMobj(FD, threshold = 1000)
 #' plot(S, add = TRUE)
+#'
+#' # The area of another grid, with a margin of 0.01 degrees
+#' data(srtm_bigtujunga30m_utm11)
+#' DEM <- get_gem15(srtm_bigtujunga30m_utm11, buffer = 0.01)
+#'
+#' # The surroundings of a point
+#' p <- terra::vect(cbind(10.62, 51.80), crs = "EPSG:4326")
+#' DEM <- get_gem15(p, buffer = 0.05)
 #' }
 #'
 #' @export
-get_gem15 <- function(xmin, xmax, ymin, ymax,
+get_gem15 <- function(x = NULL, xmin = NULL, xmax = NULL, ymin = NULL,
+                      ymax = NULL, buffer = 0,
                       layer = c("dtm", "dsm", "dsm_percentile_5",
                                 "dsm_percentile_50", "dsm_percentile_95",
                                 "dsm_std"),
@@ -91,21 +126,12 @@ get_gem15 <- function(xmin, xmax, ymin, ymax,
                                    "climate-and-sustainability/",
                                    "gem-15_v1.1.0")) {
   layer <- match.arg(layer)
-  limits <- list(xmin, xmax, ymin, ymax)
-  if (!all(vapply(limits, function(x) {
-    is.numeric(x) && length(x) == 1 && is.finite(x)
-  }, logical(1)))) {
-    stop("'xmin', 'xmax', 'ymin' and 'ymax' must be single numbers.",
-         call. = FALSE)
-  }
-  if (xmin >= xmax || ymin >= ymax) {
-    stop("'xmin' must be less than 'xmax', and 'ymin' less than 'ymax'.",
-         call. = FALSE)
-  }
-  if (xmin < -180 || xmax > 180 || ymin < -90 || ymax > 90) {
-    stop("The extent must be given in degrees longitude and latitude.",
-         call. = FALSE)
-  }
+  limits <- list(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax)
+  e <- gem15_extent(x, limits, buffer)
+  xmin <- e[1]
+  xmax <- e[2]
+  ymin <- e[3]
+  ymax <- e[4]
 
   if (grepl("^https?://", url)) {
     url <- paste0("/vsicurl/", url)
@@ -170,6 +196,86 @@ get_gem15 <- function(xmin, xmax, ymin, ymax,
     out <- terra::writeRaster(out, filename, overwrite = TRUE)
   }
   out
+}
+
+# Extent in longitude and latitude, c(xmin, xmax, ymin, ymax), from a spatial
+# object or from a list with the four limits, enlarged by a buffer
+gem15_extent <- function(x, limits, buffer) {
+  is_number <- function(v) is.numeric(v) && length(v) == 1 && is.finite(v)
+  if (!is_number(buffer) || buffer < 0) {
+    stop("'buffer' must be a single non-negative number.", call. = FALSE)
+  }
+
+  if (is.null(x)) {
+    if (!all(vapply(limits, is_number, logical(1)))) {
+      stop("'xmin', 'xmax', 'ymin' and 'ymax' must be single numbers, unless ",
+           "the extent is given by 'x'.", call. = FALSE)
+    }
+    e <- unlist(limits, use.names = FALSE)
+    if (e[1] >= e[2] || e[3] >= e[4]) {
+      stop("'xmin' must be less than 'xmax', and 'ymin' less than 'ymax'.",
+           call. = FALSE)
+    }
+  } else {
+    if (is.numeric(x)) {
+      stop("'x' must be a spatial object. Use the argument names to give ",
+           "limits: get_gem15(xmin = , xmax = , ymin = , ymax = ).",
+           call. = FALSE)
+    }
+    if (!all(vapply(limits, is.null, logical(1)))) {
+      stop("Use either 'x' or 'xmin', 'xmax', 'ymin' and 'ymax', not both.",
+           call. = FALSE)
+    }
+    e <- gem15_lonlat_extent(x)
+  }
+
+  if (e[1] < -180 || e[2] > 180 || e[3] < -90 || e[4] > 90) {
+    stop("The extent must be given in degrees longitude and latitude.",
+         call. = FALSE)
+  }
+  e <- e + c(-1, 1, -1, 1) * buffer
+  if (e[1] >= e[2] || e[3] >= e[4]) {
+    stop("The extent of 'x' has no area. Use 'buffer' to enlarge it.",
+         call. = FALSE)
+  }
+  c(max(e[1], -180), min(e[2], 180), max(e[3], -90), min(e[4], 90))
+}
+
+# Extent of a spatial object in longitude and latitude
+gem15_lonlat_extent <- function(x) {
+  if (inherits(x, c("PackedSpatRaster", "PackedSpatVector"))) {
+    x <- terra::unwrap(x)
+  }
+  if (inherits(x, "SpatRaster")) {
+    # Outline with additional vertices, because straight edges are curved in
+    # longitude and latitude
+    crs <- terra::crs(x)
+    e <- as.vector(terra::ext(x))
+    s <- seq(0, 1, length.out = 101)
+    lon <- e[1] + s * (e[2] - e[1])
+    lat <- e[3] + s * (e[4] - e[3])
+    x <- terra::vect(rbind(cbind(lon, e[3]), cbind(lon, e[4]),
+                           cbind(e[1], lat), cbind(e[2], lat)), crs = crs)
+  } else if (inherits(x, "SpatVector")) {
+    if (nrow(x) == 0) {
+      stop("'x' has no geometries.", call. = FALSE)
+    }
+  } else if (!inherits(x, "SpatExtent")) {
+    stop("'x' must be a SpatRaster, SpatVector or SpatExtent. Got class: '",
+         paste(class(x), collapse = "', '"), "'.", call. = FALSE)
+  }
+  if (inherits(x, "SpatVector")) {
+    if (!nzchar(terra::crs(x))) {
+      stop("'x' has no coordinate reference system.", call. = FALSE)
+    }
+    x <- terra::project(x, "EPSG:4326")
+  }
+  e <- as.vector(terra::ext(x))
+  if (!all(is.finite(e))) {
+    stop("The extent of 'x' cannot be converted to longitude and latitude.",
+         call. = FALSE)
+  }
+  unname(e)
 }
 
 # Paths of the GEM-15 tiles that cover an extent, the tile closest to the center

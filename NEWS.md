@@ -2,9 +2,10 @@
 
 ## Grids
 
-* `get_gem15()` downloads elevation data for an extent in longitude and
-  latitude from GEM-15, Google's near-global terrain and surface models with a
-  cell size of 15 m.
+* `get_gem15()` downloads elevation data from GEM-15, Google's near-global
+  terrain and surface models with a cell size of 15 m. The extent is given in
+  longitude and latitude, or derived from a `SpatRaster`, `SpatVector` or
+  `SpatExtent`, and can be enlarged with `buffer`.
 * Grids are terra `SpatRaster`s. There is no separate grid class. The new
   `check_grid()` tests that a raster has a single layer, square cells, a
   projected coordinate reference system and values in memory. All functions
