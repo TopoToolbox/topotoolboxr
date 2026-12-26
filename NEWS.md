@@ -2,6 +2,10 @@
 
 ## Grids
 
+* `get_gem15()` downloads elevation data from GEM-15, Google's near-global
+  terrain and surface models with a cell size of 15 m. The extent is given in
+  longitude and latitude, or derived from a `SpatRaster`, `SpatVector` or
+  `SpatExtent`, and can be enlarged with `buffer`.
 * Grids are terra `SpatRaster`s. There is no separate grid class. The new
   `check_grid()` tests that a raster has a single layer, square cells, a
   projected coordinate reference system and values in memory. All functions
@@ -13,6 +17,8 @@
 * `slope()` (in tangent, degrees, radians, percent or sine) and `aspect()`
   (compass bearing of the downslope direction, optionally classified) are
   computed from `gradient_secondorder()`.
+* `inpaintnans()` fills voids in a grid by Laplace interpolation from the
+  surrounding cells. Voids connected to the edges of the grid are not filled.
 
 ## Flow networks
 
@@ -51,6 +57,8 @@
   receiving nodes), `nal_clip()` (polygon matrix, `SpatVector` or mask),
   `nal_in_stream()` and `nal_conncomps()`. `tribdir()` gives the side from
   which streams enter confluences. Interactive selection is not available.
+* `zerobaselevel()` returns elevations relative to the outlet of each network;
+  the base levels are in the attribute `base`.
 * `smooth()` smooths a node attribute list along a `STREAMobj`, by
   constrained regularization (`K`, `nstribs`, `weights`, `breaks`,
   `distance`) or a three-point moving average. It is an S3 generic. Other

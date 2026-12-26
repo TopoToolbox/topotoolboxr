@@ -160,3 +160,57 @@ chitransform <- function(s, upstream_area, a0 = 1e6, mn = 0.45, k = NULL,
     NAOK = TRUE
   )$integralR
 }
+
+#' Set the base level of stream elevations to zero
+#'
+#' @description
+#' \code{zerobaselevel} returns the elevations of the nodes of a stream
+#' network relative to the elevation of the outlet of the network that each
+#' node drains to. All outlets then have the elevation zero.
+#'
+#' @param s STREAMobj
+#'
+#' @param z SpatRaster, matrix or vector
+#'
+#' Elevations, as a grid aligned with the STREAMobj (the DEM) or as a node
+#' attribute list.
+#'
+#' @return numeric vector
+#'
+#' A node attribute list of the elevations relative to the outlet. The
+#' attribute \code{base} is a node attribute list with the elevation of the
+#' outlet at each node, so that \code{z0 + attr(z0, "base")} gives the input
+#' again. In MATLAB, this is the second output.
+#'
+#' @examples
+#' data(srtm_bigtujunga30m_utm11)
+#' DEM <- terra::unwrap(srtm_bigtujunga30m_utm11)
+#' S <- STREAMobj(FLOWobj(DEM), threshold = 1000)
+#' z0 <- zerobaselevel(S, DEM)
+#' plotdz(S, z0, dunit = "km")
+#'
+#' @seealso \code{\link{plotdz}}, \code{\link{chitransform}}
+#'
+#' @export
+zerobaselevel <- function(s, z) {
+  if (!inherits(s, "STREAMobj")) {
+    stop("'s' must be a STREAMobj.", call. = FALSE)
+  }
+  z <- as.numeric(ezgetnal(s, z))
+  base <- z
+  if (length(s$source) > 0) {
+    # every node takes the value of the node downstream, so that all nodes
+    # end up with the value of their outlet
+    base <- .C(
+      "wrap_propagatevaluesupstream_f64",
+      dataR = as.double(z),
+      sourceR = as.integer(s$source),
+      targetR = as.integer(s$target),
+      edge_countR = as.integer(length(s$source)),
+      NAOK = TRUE
+    )$dataR
+  }
+  z0 <- z - base
+  attr(z0, "base") <- base
+  z0
+}
