@@ -2,6 +2,9 @@
 
 ## Grids
 
+* `get_gem15()` downloads elevation data for an extent in longitude and
+  latitude from GEM-15, Google's near-global terrain and surface models with a
+  cell size of 15 m.
 * Grids are terra `SpatRaster`s. There is no separate grid class. The new
   `check_grid()` tests that a raster has a single layer, square cells, a
   projected coordinate reference system and values in memory. All functions
@@ -13,6 +16,8 @@
 * `slope()` (in tangent, degrees, radians, percent or sine) and `aspect()`
   (compass bearing of the downslope direction, optionally classified) are
   computed from `gradient_secondorder()`.
+* `inpaintnans()` fills voids in a grid by Laplace interpolation from the
+  surrounding cells. Voids connected to the edges of the grid are not filled.
 
 ## Flow networks
 

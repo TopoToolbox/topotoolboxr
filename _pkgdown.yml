@@ -29,6 +29,7 @@ reference:
       - min_filter
       - max_filter
       - fillsinks
+      - inpaintnans
       - excesstopography
       - aggregate_grid
       - grids2pm
@@ -106,6 +107,7 @@ reference:
       - get_grid_data
   - title: Data and package
     contents:
+      - get_gem15
       - srtm_bigtujunga30m_utm11
       - topotoolboxr-package
       - has_topotoolbox

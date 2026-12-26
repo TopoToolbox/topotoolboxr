@@ -26,8 +26,9 @@ coordinate reference system, see \code{\link{check_grid}}.
 \code{\link{gradient8}}, \code{\link{gradient_secondorder}},
 \code{\link{slope}}, \code{\link{aspect}},
 \code{\link{min_filter}}, \code{\link{max_filter}},
+\code{\link{inpaintnans}},
 \code{\link{fillsinks}}, \code{\link{excesstopography}},
-\code{\link{aggregate_grid}}
+\code{\link{aggregate_grid}}, \code{\link{get_gem15}}
 }
 
 \section{Flow networks}{
