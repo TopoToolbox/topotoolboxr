@@ -29,6 +29,7 @@ reference:
       - min_filter
       - max_filter
       - fillsinks
+      - reconstruct
       - inpaintnans
       - excesstopography
       - aggregate_grid

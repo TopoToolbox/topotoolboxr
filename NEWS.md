@@ -41,6 +41,11 @@
 * A second vignette, `vignette("stream-networks")`, shows how to select, divide
   and smooth stream networks.
 
+* `reconstruct()` is the grayscale morphological reconstruction of
+  `libtopotoolbox` (Vincent, 1993), by dilation or erosion, with the plain or
+  the hybrid algorithm. It is the building block of `fillsinks()` and can find
+  h-domes and regional extrema.
+
 ## Stream networks
 
 * `STREAMobj2list()` divides a network into a list of `STREAMobj`s: by
