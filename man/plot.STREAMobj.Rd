@@ -15,8 +15,11 @@ If \code{TRUE}, the network is added to the current plot, for example to a
 plotted SpatRaster. Defaults to \code{FALSE}, which starts a new plot that covers
 the extent of the underlying grid.}
 
-\item{...}{Further arguments passed to \code{\link[graphics]{lines}}, such as \code{col}
-or \code{lwd}.}
+\item{...}{Further arguments. Arguments of the plot, such as \code{main},
+\code{sub}, \code{xlab}, \code{ylab}, \code{xlim}, \code{ylim} or
+\code{asp}, are used when a new plot is started and are ignored if
+\code{add = TRUE}. All others are passed to \code{\link[graphics]{lines}},
+such as \code{col} or \code{lwd}.}
 }
 \value{
 \code{x}, invisibly
@@ -29,6 +32,7 @@ data(srtm_bigtujunga30m_utm11)
 DEM <- terra::unwrap(srtm_bigtujunga30m_utm11)
 FD <- FLOWobj(DEM)
 S <- STREAMobj(FD, threshold = 1000)
+plot(S, main = "Stream network")
 plot(DEM)
 plot(S, add = TRUE, col = "blue")
 

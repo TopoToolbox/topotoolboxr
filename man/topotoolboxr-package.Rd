@@ -56,7 +56,7 @@ coordinate reference system, see \code{\link{check_grid}}.
 \code{\link{imposemin}}, \code{\link{lowerenv}},
 \code{\link{knickpointfinder}}, \code{\link{chitransform}},
 \code{\link{ksn}}, \code{\link{stream_gradient}}, \code{\link{smooth}},
-\code{\link{zerobaselevel}}
+\code{\link{zerobaselevel}}, \code{\link{mnoptim}}
 }
 
 \section{Citation}{

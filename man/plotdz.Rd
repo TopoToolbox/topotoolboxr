@@ -30,7 +30,10 @@ Distance unit, \code{"m"} (default) or \code{"km"}.}
 
 Offset added to the distance, in \code{dunit}.}
 
-\item{...}{Further arguments passed to \code{\link[graphics]{lines}}.}
+\item{...}{Further arguments. Arguments of the plot, such as \code{main},
+\code{sub}, \code{xlab}, \code{ylab}, \code{xlim} or \code{ylim}, are
+used when a new plot is started and are ignored if \code{add = TRUE}. All
+others are passed to \code{\link[graphics]{lines}}.}
 }
 \value{
 \code{s}, invisibly

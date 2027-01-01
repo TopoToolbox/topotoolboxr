@@ -50,8 +50,11 @@
 #' Color of edges for which the value is missing or not finite. Defaults to
 #' \code{"grey80"}.
 #'
-#' @param ... Further arguments passed to \code{\link[graphics]{segments}},
-#' such as \code{lend}.
+#' @param ... Further arguments. Arguments of the plot, such as \code{main},
+#' \code{sub}, \code{xlab}, \code{ylab}, \code{xlim}, \code{ylim} or
+#' \code{asp}, are used when a new plot is started and are ignored if
+#' \code{add = TRUE}. All others are passed to
+#' \code{\link[graphics]{segments}}, such as \code{lend}.
 #'
 #' @return \code{s}, invisibly
 #'
@@ -92,17 +95,19 @@ plotc <- function(s, nal, add = FALSE, col = "viridis", zlim = NULL, lwd = 1,
   palette <- .stream_palette(col, n)
   edge_col <- .stream_edge_colors(s, z, palette, zlim, na_col)
 
+  dots <- .split_plot_args(list(...))
   if (!add) {
     e <- as.vector(terra::ext(s$raster))
-    graphics::plot(NA, xlim = e[1:2], ylim = e[3:4], asp = 1,
-                   xlab = "x", ylab = "y")
+    .new_plot(list(xlim = e[1:2], ylim = e[3:4], asp = 1,
+                   xlab = "x", ylab = "y"), dots$plot)
   }
   if (length(s$source) > 0) {
     xy <- node_coordinates(s)
     src <- s$source + 1L
     tgt <- s$target + 1L
-    graphics::segments(xy[src, 1], xy[src, 2], xy[tgt, 1], xy[tgt, 2],
-                       col = edge_col, lwd = lwd, ...)
+    do.call(graphics::segments,
+            c(list(xy[src, 1], xy[src, 2], xy[tgt, 1], xy[tgt, 2],
+                   col = edge_col, lwd = lwd), dots$other))
   }
   if (legend) {
     .stream_colorbar(palette, zlim, legend_label,

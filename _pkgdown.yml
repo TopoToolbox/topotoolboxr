@@ -95,6 +95,7 @@ reference:
       - ksn
       - stream_gradient
       - zerobaselevel
+      - mnoptim
       - smooth
   - title: Node attribute lists and indices
     contents:
