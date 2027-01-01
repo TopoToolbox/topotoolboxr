@@ -62,8 +62,11 @@ A label that is drawn above the colorbar.}
 Color of edges for which the value is missing or not finite. Defaults to
 \code{"grey80"}.}
 
-\item{...}{Further arguments passed to \code{\link[graphics]{segments}},
-such as \code{lend}.}
+\item{...}{Further arguments. Arguments of the plot, such as \code{main},
+\code{sub}, \code{xlab}, \code{ylab}, \code{xlim}, \code{ylim} or
+\code{asp}, are used when a new plot is started and are ignored if
+\code{add = TRUE}. All others are passed to
+\code{\link[graphics]{segments}}, such as \code{lend}.}
 }
 \value{
 \code{s}, invisibly

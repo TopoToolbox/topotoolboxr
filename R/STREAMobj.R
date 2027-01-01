@@ -481,8 +481,11 @@ STREAMobj2XY <- function(s, data = NULL) {
 #' plotted SpatRaster. Defaults to \code{FALSE}, which starts a new plot that covers
 #' the extent of the underlying grid.
 #'
-#' @param ... Further arguments passed to \code{\link[graphics]{lines}}, such as \code{col}
-#' or \code{lwd}.
+#' @param ... Further arguments. Arguments of the plot, such as \code{main},
+#' \code{sub}, \code{xlab}, \code{ylab}, \code{xlim}, \code{ylim} or
+#' \code{asp}, are used when a new plot is started and are ignored if
+#' \code{add = TRUE}. All others are passed to \code{\link[graphics]{lines}},
+#' such as \code{col} or \code{lwd}.
 #'
 #' @return \code{x}, invisibly
 #'
@@ -491,18 +494,40 @@ STREAMobj2XY <- function(s, data = NULL) {
 #' DEM <- terra::unwrap(srtm_bigtujunga30m_utm11)
 #' FD <- FLOWobj(DEM)
 #' S <- STREAMobj(FD, threshold = 1000)
+#' plot(S, main = "Stream network")
 #' plot(DEM)
 #' plot(S, add = TRUE, col = "blue")
 #'
 #' @exportS3Method graphics::plot
 plot.STREAMobj <- function(x, add = FALSE, ...) {
+  dots <- .split_plot_args(list(...))
   if (!add) {
     e <- as.vector(terra::ext(x$raster))
-    graphics::plot(NA, xlim = e[1:2], ylim = e[3:4], asp = 1,
-                   xlab = "x", ylab = "y")
+    .new_plot(list(xlim = e[1:2], ylim = e[3:4], asp = 1,
+                   xlab = "x", ylab = "y"), dots$plot)
   }
-  .stream_lines(STREAMobj2XY(x), ...)
+  do.call(.stream_lines, c(list(STREAMobj2XY(x)), dots$other))
   invisible(x)
+}
+
+# Arguments that belong to the plot (title, axes, limits), not to the lines
+.plot_arg_names <- c("main", "sub", "xlab", "ylab", "xlim", "ylim", "asp",
+                     "axes", "frame.plot", "log", "xaxs", "yaxs", "las",
+                     "cex.main", "col.main", "font.main", "cex.sub",
+                     "col.sub", "font.sub", "cex.lab", "col.lab", "font.lab",
+                     "cex.axis", "col.axis", "font.axis")
+
+# Split a list of arguments into those for plot() and all others
+.split_plot_args <- function(dots) {
+  is_plot <- names(dots) %in% .plot_arg_names
+  list(plot = dots[is_plot], other = dots[!is_plot])
+}
+
+# Start an empty plot with default arguments that the user can override
+.new_plot <- function(defaults, user) {
+  for (nm in names(user)) defaults[nm] <- list(user[[nm]])
+  args <- defaults
+  do.call(graphics::plot, c(list(NA), args))
 }
 
 # Draw segments with a single call to lines()
@@ -541,7 +566,10 @@ plot.STREAMobj <- function(x, add = FALSE, ...) {
 #'
 #' Offset added to the distance, in \code{dunit}.
 #'
-#' @param ... Further arguments passed to \code{\link[graphics]{lines}}.
+#' @param ... Further arguments. Arguments of the plot, such as \code{main},
+#' \code{sub}, \code{xlab}, \code{ylab}, \code{xlim} or \code{ylim}, are
+#' used when a new plot is started and are ignored if \code{add = TRUE}. All
+#' others are passed to \code{\link[graphics]{lines}}.
 #'
 #' @return \code{s}, invisibly
 #'
@@ -566,10 +594,12 @@ plotdz <- function(s, z, distance = NULL, add = FALSE, dunit = "m",
   }
   if (dunit == "km") dist <- dist / 1000
   dist <- dist + doffset
+  dots <- .split_plot_args(list(...))
   if (!add) {
-    graphics::plot(NA, xlim = range(dist), ylim = range(z, na.rm = TRUE),
-                   xlab = paste0("Distance (", dunit, ")"), ylab = "z")
+    .new_plot(list(xlim = range(dist), ylim = range(z, na.rm = TRUE),
+                   xlab = paste0("Distance (", dunit, ")"), ylab = "z"),
+              dots$plot)
   }
-  .stream_lines(STREAMobj2XY(s, list(dist, z)), ...)
+  do.call(.stream_lines, c(list(STREAMobj2XY(s, list(dist, z))), dots$other))
   invisible(s)
 }

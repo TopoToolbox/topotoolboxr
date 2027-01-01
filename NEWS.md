@@ -41,6 +41,11 @@
 * A second vignette, `vignette("stream-networks")`, shows how to select, divide
   and smooth stream networks.
 
+* `reconstruct()` is the grayscale morphological reconstruction of
+  `libtopotoolbox` (Vincent, 1993), by dilation or erosion, with the plain or
+  the hybrid algorithm. It is the building block of `fillsinks()` and can find
+  h-domes and regional extrema.
+
 ## Stream networks
 
 * `STREAMobj2list()` divides a network into a list of `STREAMobj`s: by
@@ -59,6 +64,10 @@
   which streams enter confluences. Interactive selection is not available.
 * `zerobaselevel()` returns elevations relative to the outlet of each network;
   the base levels are in the attribute `base`.
+* `mnoptim()` estimates the m/n ratio by leave-one-basin-out
+  cross-validation of the linear relation between elevation and chi. It
+  returns the optimal ratio and the loss curve (root mean square error). In
+  contrast to MATLAB, it needs no Bayesian optimization and no random folds.
 * `smooth()` smooths a node attribute list along a `STREAMobj`, by
   constrained regularization (`K`, `nstribs`, `weights`, `breaks`,
   `distance`) or a three-point moving average. It is an S3 generic. Other

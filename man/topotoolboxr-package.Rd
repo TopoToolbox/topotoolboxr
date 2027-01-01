@@ -27,7 +27,8 @@ coordinate reference system, see \code{\link{check_grid}}.
 \code{\link{slope}}, \code{\link{aspect}},
 \code{\link{min_filter}}, \code{\link{max_filter}},
 \code{\link{inpaintnans}},
-\code{\link{fillsinks}}, \code{\link{excesstopography}},
+\code{\link{fillsinks}}, \code{\link{reconstruct}},
+\code{\link{excesstopography}},
 \code{\link{aggregate_grid}}, \code{\link{get_gem15}}
 }
 
@@ -55,7 +56,7 @@ coordinate reference system, see \code{\link{check_grid}}.
 \code{\link{imposemin}}, \code{\link{lowerenv}},
 \code{\link{knickpointfinder}}, \code{\link{chitransform}},
 \code{\link{ksn}}, \code{\link{stream_gradient}}, \code{\link{smooth}},
-\code{\link{zerobaselevel}}
+\code{\link{zerobaselevel}}, \code{\link{mnoptim}}
 }
 
 \section{Citation}{

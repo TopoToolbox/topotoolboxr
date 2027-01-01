@@ -13,6 +13,10 @@ void wrap_fillsinks(float *output, float *dem, int *bcR, int *dimsR);
 
 void wrap_fillsinks_hybrid(float *output, float *dem, int *bcR, int *dimsR);
 
+void wrap_reconstruct(float *markerR, float *maskR, int *dimsR);
+
+void wrap_reconstruct_hybrid(float *markerR, float *maskR, int *dimsR, int *flagR);
+
 void wrap_gwdt_computecosts(float *costsR, int *flatsR, float *original_demR, float *filled_demR, int *dimsR);
 
 void wrap_gwdt(float *distR, float *costsR, int *flatsR, int *dimsR);

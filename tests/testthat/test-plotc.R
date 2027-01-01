@@ -47,3 +47,56 @@ test_that("plotc draws and validates its input", {
   expect_error(plotc(s, letters[1:5]), "numeric")
   expect_error(plotc(1, z), "must be a STREAMobj")
 })
+
+# Arguments of the title recorded by the graphics device (main, sub, xlab, ylab)
+recorded_title <- function() {
+  dl <- grDevices::recordPlot()[[1]]
+  for (e in rev(dl)) {
+    if (is.list(e) && length(e) >= 2 &&
+          identical(e[[2]][[1]]$name, "C_title")) {
+      a <- as.list(e[[2]])[-1]
+      return(list(main = a[[1]], sub = a[[2]], xlab = a[[3]], ylab = a[[4]]))
+    }
+  }
+  NULL
+}
+
+test_that("plot, plotc and plotdz accept main, sub, xlab and ylab", {
+  s <- make_y_network()
+  z <- c(20, 20, 10, 5, 0)
+  grDevices::pdf(NULL)
+  on.exit(grDevices::dev.off(), add = TRUE)
+  grDevices::dev.control("enable")
+
+  plot(s, main = "A title", sub = "a sub", xlab = "east", ylab = "north")
+  tt <- recorded_title()
+  expect_equal(tt$main, "A title")
+  expect_equal(tt$sub, "a sub")
+  expect_equal(tt$xlab, "east")
+  expect_equal(tt$ylab, "north")
+  # defaults are kept
+  plot(s)
+  tt <- recorded_title()
+  expect_null(tt$main)
+  expect_equal(tt$xlab, "x")
+  expect_equal(tt$ylab, "y")
+
+  plotc(s, z, main = "Colored", legend = FALSE)
+  expect_equal(recorded_title()$main, "Colored")
+  plotdz(s, z, main = "Profile", ylab = "Elevation (m)")
+  tt <- recorded_title()
+  expect_equal(tt$main, "Profile")
+  expect_equal(tt$ylab, "Elevation (m)")
+  expect_equal(tt$xlab, "Distance (m)")
+
+  # plot arguments are not passed on to lines() / segments(): no warnings
+  expect_no_warning(plot(s, main = "x", col = "red", lwd = 2))
+  expect_no_warning(plotc(s, z, main = "x", lend = 1))
+  expect_no_warning(plotdz(s, z, main = "x", col = "red"))
+  # with add = TRUE the plot arguments are ignored
+  plot(s)
+  expect_no_warning(plot(s, add = TRUE, main = "ignored", col = "blue"))
+  expect_null(recorded_title()$main)
+  expect_no_warning(plotc(s, z, add = TRUE, main = "ignored", legend = FALSE))
+  expect_no_warning(plotdz(s, z, add = TRUE, main = "ignored"))
+})
